@@ -71,6 +71,7 @@
           <span class="precio">${precioTexto(p)}</span>
         </div>
       </article>`).join("");
+    if (typeof construirRecorrido === "function") requestAnimationFrame(construirRecorrido);
   }
 
   function abrirModal(id, pos) {
@@ -183,7 +184,108 @@
     }).join("");
   }
 
+  // Recorrido continuo SVG de chevrones en el fondo con dibujo progresivo al scrollear
+  const paginaFondo = $("#pagina-fondo");
+  const svgFondo = $("#recorrido-fondo");
+  let mascaraPath = null;
+  let longitudRecorrido = 0;
+
+  function generarPathVertical(W, H) {
+    const esMobile = W <= 640;
+    const xIzq = W * (esMobile ? 0.14 : 0.08);
+    const xDer = W * (esMobile ? 0.86 : 0.92);
+    const xCen = W * 0.5;
+    const r = esMobile ? Math.min(44, W * 0.11) : Math.min(82, W * 0.08);
+    const pasos = Math.max(3, Math.round(H / 680));
+    const altoPaso = (H - 60) / pasos;
+
+    let d = `M ${xDer.toFixed(1)} 20`;
+    let y = 20;
+    let haciaIzq = true;
+
+    for (let i = 0; i < pasos; i++) {
+      const yFin = y + altoPaso;
+      const yMed = y + altoPaso * 0.5;
+
+      // En pasos intermedios dibujamos un bucle/rulo característico en el centro
+      if (i === 1 || (pasos >= 4 && i === pasos - 2)) {
+        const dir = haciaIzq ? -1 : 1;
+        const cx = xCen + dir * (W * 0.04);
+        const cy = yMed;
+        const xDest = haciaIzq ? xIzq : xDer;
+        d += ` C ${(cx - dir * r * 2.2).toFixed(1)} ${(y + altoPaso * 0.2).toFixed(1)}, ${(cx - dir * r * 0.9).toFixed(1)} ${(cy - r * 0.9).toFixed(1)}, ${(cx + dir * r * 0.6).toFixed(1)} ${cy.toFixed(1)}`;
+        d += ` C ${(cx + dir * r * 1.1).toFixed(1)} ${(cy + r * 0.85).toFixed(1)}, ${(cx - dir * r * 0.8).toFixed(1)} ${(cy + r * 0.95).toFixed(1)}, ${(cx - dir * r * 0.7).toFixed(1)} ${(cy - r * 0.25).toFixed(1)}`;
+        d += ` C ${(cx - dir * r * 0.6).toFixed(1)} ${(cy - r * 1.1).toFixed(1)}, ${(cx + dir * r * 1.3).toFixed(1)} ${(cy - r * 0.1).toFixed(1)}, ${xDest.toFixed(1)} ${yFin.toFixed(1)}`;
+      } else {
+        const xOrig = haciaIzq ? xDer : xIzq;
+        const xDest = haciaIzq ? xIzq : xDer;
+        d += ` C ${xOrig.toFixed(1)} ${(y + altoPaso * 0.45).toFixed(1)}, ${xDest.toFixed(1)} ${(y + altoPaso * 0.55).toFixed(1)}, ${xDest.toFixed(1)} ${yFin.toFixed(1)}`;
+      }
+
+      y = yFin;
+      haciaIzq = !haciaIzq;
+    }
+    return d;
+  }
+
+  function actualizarDibujoScroll() {
+    if (!paginaFondo || !mascaraPath || !longitudRecorrido) return;
+    const rect = paginaFondo.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const avance = (vh * 0.82 - rect.top) / Math.max(1, rect.height);
+    const progreso = Math.max(0.05, Math.min(1, avance));
+    mascaraPath.style.strokeDashoffset = (longitudRecorrido * (1 - progreso)).toFixed(1);
+  }
+
+  function construirRecorrido() {
+    if (!paginaFondo || !svgFondo) return;
+    const W = paginaFondo.offsetWidth;
+    const H = paginaFondo.offsetHeight;
+    if (!W || !H) return;
+
+    const esMobile = W <= 640;
+    const d = generarPathVertical(W, H);
+    svgFondo.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svgFondo.innerHTML = `
+      <defs>
+        <path id="trazo-guia" d="${d}" fill="none" />
+        <mask id="mascara-recorrido">
+          <path id="trazo-mascara" d="${d}" fill="none" stroke="white" stroke-width="${esMobile ? 46 : 64}" stroke-linecap="round" stroke-linejoin="round" />
+        </mask>
+      </defs>
+      <text class="recorrido-texto" mask="url(#mascara-recorrido)">
+        <textPath id="texto-recorrido" href="#trazo-guia" startOffset="0%"></textPath>
+      </text>`;
+
+    mascaraPath = $("#trazo-mascara");
+    const textPath = $("#texto-recorrido");
+    longitudRecorrido = mascaraPath.getTotalLength();
+    mascaraPath.style.strokeDasharray = `${longitudRecorrido.toFixed(1)}`;
+
+    const pasoPx = esMobile ? 12.5 : 17.5;
+    const cantidad = Math.ceil(longitudRecorrido / pasoPx);
+    textPath.textContent = "> ".repeat(cantidad).trim();
+
+    actualizarDibujoScroll();
+  }
+
+  let rafScroll = 0;
+  window.addEventListener("scroll", () => {
+    if (rafScroll) return;
+    rafScroll = requestAnimationFrame(() => {
+      rafScroll = 0;
+      actualizarDibujoScroll();
+    });
+  }, { passive: true });
+
+  let timerResize = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(timerResize);
+    timerResize = setTimeout(construirRecorrido, 120);
+  }, { passive: true });
+
   renderCategorias();
   renderProductos();
   renderCombos();
+  window.addEventListener("load", construirRecorrido);
 })();

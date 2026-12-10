@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>catálogo | krea3d.estudio</title>
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <nav id="navbar" class="navbar" aria-label="Navegación principal">
@@ -46,7 +46,9 @@
     </div>
   </header>
 
-  <main class="contenedor">
+  <div class="pagina-fondo" id="pagina-fondo">
+    <svg id="recorrido-fondo" class="recorrido-fondo" aria-hidden="true"></svg>
+    <main class="contenedor">
     <section id="especial-fiestas" class="fiestas-seccion">
       <h2 class="titulo-seccion">especial fiestas</h2>
       <p class="nota-precios"><span class="nota-marcador">*</span> objetos de diseño, adornos geométricos y regalos impresos en 3D — edición limitada.</p>
@@ -218,21 +220,12 @@
     </section>
 
     <section id="pedidos-a-medida" class="pedidos-medida">
-      <div class="pedidos-cabecera">
-        <h2 class="titulo-seccion">pedidos a medida</h2>
-        <svg class="rulo-chevron pedidos-rulo" viewBox="0 0 280 220" aria-hidden="true">
-          <defs>
-            <path id="rulo-pedidos-path" d="M 24 14 C 70 14, 155 55, 165 105 C 172 140, 128 152, 108 130 C 88 108, 105 74, 142 82 C 192 94, 218 148, 268 206" fill="none" />
-          </defs>
-          <text class="rulo-texto">
-            <textPath href="#rulo-pedidos-path" startOffset="0%">&gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt;</textPath>
-          </text>
-        </svg>
-      </div>
+      <h2 class="titulo-seccion">pedidos a medida</h2>
       <p>hacemos maquetas arquitectónicas, prototipos y piezas personalizadas a partir de tu diseño, plano o archivo 3D.</p>
       <a class="btn-consulta" href="https://taplink.cc/krea3d.estudio" target="_blank" rel="noopener">consultá tu proyecto</a>
     </section>
   </main>
+  </div>
 
   <dialog id="modal">
     <button class="cerrar" aria-label="Cerrar">✕</button>
@@ -243,7 +236,7 @@
     <div class="contenedor" id="pie-contenido"></div>
   </footer>
 
-  <script src="productos.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="productos.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
