@@ -314,7 +314,7 @@
     }).join("");
   }
 
-  // Copiado automático al portapapeles + notificación toast al abrir Instagram DM
+  // Copiado automático seguro (iOS, Android y PC) + toast + apertura diferida de Instagram DM
   const toastDm = $("#toast-dm");
   const MENSAJE_PEDIDO = "Hola! Quiero consultar por un presupuesto para un proyecto o impresión 3D";
   let timerToast = 0;
@@ -327,32 +327,48 @@
     timerToast = setTimeout(() => toastDm.classList.remove("visible"), 3000);
   }
 
-  function copiarAlPortapapeles(texto) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(texto).catch(() => {});
-      return;
-    }
+  function copiarConTextarea(texto) {
     const aux = document.createElement("textarea");
     aux.value = texto;
+    aux.setAttribute("readonly", "");
     aux.style.position = "fixed";
-    aux.style.opacity = "0";
+    aux.style.left = "-9999px";
+    aux.style.top = "0";
     document.body.appendChild(aux);
     aux.select();
+    aux.setSelectionRange(0, 99999);
     try { document.execCommand("copy"); } catch (_) {}
     document.body.removeChild(aux);
+  }
+
+  function copiarAlPortapapeles(texto) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(texto).catch(() => copiarConTextarea(texto));
+    }
+    copiarConTextarea(texto);
+    return Promise.resolve();
   }
 
   document.addEventListener("click", (e) => {
     const enlace = e.target.closest('a[href*="ig.me/m/krea3d.estudio"]');
     if (!enlace) return;
+    e.preventDefault();
+
+    const urlDestino = enlace.href;
     let textoCopiar = MENSAJE_PEDIDO;
     try {
-      const url = new URL(enlace.href);
+      const url = new URL(urlDestino);
       const param = url.searchParams.get("text");
       if (param) textoCopiar = param;
     } catch (_) {}
+
     copiarAlPortapapeles(textoCopiar);
-    mostrarToast("Mensaje copiado — pegalo en el chat si no aparece escrito.");
+    mostrarToast("✓ Mensaje copiado. Pegalo en el chat de Instagram.");
+
+    setTimeout(() => {
+      const nuevaVentana = window.open(urlDestino, "_blank", "noopener,noreferrer");
+      if (!nuevaVentana) window.location.href = urlDestino;
+    }, 350);
   });
 
   renderCategorias();
