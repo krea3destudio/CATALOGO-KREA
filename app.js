@@ -353,6 +353,7 @@
     const enlace = e.target.closest('a[href*="ig.me/m/krea3d.estudio"]');
     if (!enlace) return;
     e.preventDefault();
+    e.stopPropagation();
 
     const urlDestino = enlace.href;
     let textoCopiar = MENSAJE_PEDIDO;
@@ -366,22 +367,26 @@
     mostrarToast("✓ Mensaje copiado. Pegalo en el chat de Instagram.");
 
     const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    // En PC: abre únicamente en pestaña nueva y corta la ejecución (nunca modifica la pestaña actual)
+    if (!esMovil) {
+      window.open(urlDestino, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    // En celular: deep link a la app nativa con respaldo único tras 1200ms si no se abrió la app
     setTimeout(() => {
-      if (esMovil) {
-        const fallback = setTimeout(() => {
-          if (!document.hidden) window.location.href = urlDestino;
-        }, 1200);
-        const cancelarFallback = () => {
-          if (document.hidden) {
-            clearTimeout(fallback);
-            document.removeEventListener("visibilitychange", cancelarFallback);
-          }
-        };
-        document.addEventListener("visibilitychange", cancelarFallback);
-        window.location.href = "instagram://user?username=krea3d.estudio";
-      } else {
-        window.open(urlDestino, "_blank", "noopener,noreferrer");
-      }
+      const fallback = setTimeout(() => {
+        if (!document.hidden) window.location.href = urlDestino;
+      }, 1200);
+      const cancelarFallback = () => {
+        if (document.hidden) {
+          clearTimeout(fallback);
+          document.removeEventListener("visibilitychange", cancelarFallback);
+        }
+      };
+      document.addEventListener("visibilitychange", cancelarFallback);
+      window.location.href = "instagram://user?username=krea3d.estudio";
     }, 350);
   });
 
