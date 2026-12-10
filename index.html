@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <nav id="navbar" class="navbar" aria-label="Navegación principal">
@@ -37,8 +37,15 @@
         <span class="marca" id="marca"></span>
         <h1 id="slogan"></h1>
         <p id="subtitulo"></p>
-        <span class="flechas" aria-hidden="true">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</span>
       </div>
+      <svg class="rulo-chevron hero-rulo" viewBox="0 0 280 220" aria-hidden="true">
+        <defs>
+          <path id="rulo-hero-path" d="M 24 14 C 70 14, 155 55, 165 105 C 172 140, 128 152, 108 130 C 88 108, 105 74, 142 82 C 192 94, 218 148, 268 206" fill="none" />
+        </defs>
+        <text class="rulo-texto">
+          <textPath href="#rulo-hero-path" startOffset="0%">&gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt;</textPath>
+        </text>
+      </svg>
     </div>
   </header>
 
@@ -214,7 +221,17 @@
     </section>
 
     <section id="pedidos-a-medida" class="pedidos-medida">
-      <h2 class="titulo-seccion">pedidos a medida</h2>
+      <div class="pedidos-cabecera">
+        <h2 class="titulo-seccion">pedidos a medida</h2>
+        <svg class="rulo-chevron pedidos-rulo" viewBox="0 0 280 220" aria-hidden="true">
+          <defs>
+            <path id="rulo-pedidos-path" d="M 24 14 C 70 14, 155 55, 165 105 C 172 140, 128 152, 108 130 C 88 108, 105 74, 142 82 C 192 94, 218 148, 268 206" fill="none" />
+          </defs>
+          <text class="rulo-texto">
+            <textPath href="#rulo-pedidos-path" startOffset="0%">&gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt; &gt;</textPath>
+          </text>
+        </svg>
+      </div>
       <p>hacemos maquetas arquitectónicas, prototipos y piezas personalizadas a partir de tu diseño, plano o archivo 3D.</p>
       <a class="btn-consulta" href="https://taplink.cc/krea3d.estudio" target="_blank" rel="noopener">consultá tu proyecto</a>
     </section>
@@ -229,7 +246,7 @@
     <div class="contenedor" id="pie-contenido"></div>
   </footer>
 
-  <script src="productos.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="productos.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
