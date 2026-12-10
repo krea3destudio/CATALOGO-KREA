@@ -311,6 +311,47 @@
     }).join("");
   }
 
+  // Copiado automático al portapapeles + notificación toast al abrir Instagram DM
+  const toastDm = $("#toast-dm");
+  const MENSAJE_PEDIDO = "Hola! Quiero consultar por un presupuesto para un proyecto o impresión 3D";
+  let timerToast = 0;
+
+  function mostrarToast(texto) {
+    if (!toastDm) return;
+    toastDm.textContent = texto;
+    toastDm.classList.add("visible");
+    clearTimeout(timerToast);
+    timerToast = setTimeout(() => toastDm.classList.remove("visible"), 3000);
+  }
+
+  function copiarAlPortapapeles(texto) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).catch(() => {});
+      return;
+    }
+    const aux = document.createElement("textarea");
+    aux.value = texto;
+    aux.style.position = "fixed";
+    aux.style.opacity = "0";
+    document.body.appendChild(aux);
+    aux.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(aux);
+  }
+
+  document.addEventListener("click", (e) => {
+    const enlace = e.target.closest('a[href*="ig.me/m/krea3d.estudio"]');
+    if (!enlace) return;
+    let textoCopiar = MENSAJE_PEDIDO;
+    try {
+      const url = new URL(enlace.href);
+      const param = url.searchParams.get("text");
+      if (param) textoCopiar = param;
+    } catch (_) {}
+    copiarAlPortapapeles(textoCopiar);
+    mostrarToast("Mensaje copiado — pegalo en el chat si no aparece escrito.");
+  });
+
   renderCategorias();
   renderProductos();
   renderCombos();
