@@ -374,19 +374,9 @@
       return;
     }
 
-    // En celular: deep link a la app nativa con respaldo único tras 1200ms si no se abrió la app
+    // En celular: Universal Link de Meta (ig.me/m/) que abre directo el chat DM en la app nativa de Instagram
     setTimeout(() => {
-      const fallback = setTimeout(() => {
-        if (!document.hidden) window.location.href = urlDestino;
-      }, 1200);
-      const cancelarFallback = () => {
-        if (document.hidden) {
-          clearTimeout(fallback);
-          document.removeEventListener("visibilitychange", cancelarFallback);
-        }
-      };
-      document.addEventListener("visibilitychange", cancelarFallback);
-      window.location.href = "instagram://user?username=krea3d.estudio";
+      window.location.href = urlDestino;
     }, 350);
   });
 
