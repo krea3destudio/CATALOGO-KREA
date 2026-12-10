@@ -21,8 +21,16 @@ html, body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+::selection {
+  background: var(--naranja);
+  color: var(--hueso);
+}
 button, input, select, textarea, dialog {
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+:focus-visible {
+  outline: 2px solid var(--naranja);
+  outline-offset: 2px;
 }
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
@@ -233,7 +241,9 @@ button, input, select, textarea, dialog {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: transform .2s ease, border-color .2s ease;
 }
+.fiesta-card:hover { transform: translateY(-2px); border-color: rgba(216, 82, 46, 0.45); }
 .fiesta-top { padding: 12px 14px 0; }
 .fiesta-tag {
   display: inline-block;
@@ -252,7 +262,8 @@ button, input, select, textarea, dialog {
   overflow: hidden;
   background: var(--crema-2);
 }
-.fiesta-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fiesta-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.fiesta-card:hover .fiesta-img img { transform: scale(1.03); }
 .fiesta-cuerpo {
   padding: 14px 14px 16px;
   display: flex;
@@ -287,6 +298,7 @@ button, input, select, textarea, dialog {
   border-radius: 2px;
   font-size: 0.85rem;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 .fiesta-accion,
@@ -340,26 +352,37 @@ button, input, select, textarea, dialog {
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   margin-bottom: 72px;
 }
+@media (max-width: 560px) {
+  .grilla {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .info { padding: 12px; }
+  .info h3 { font-size: 0.95rem; }
+  .imagen .texto-placeholder { font-size: 1.15rem; }
+}
 .producto {
   background: #fff8f1; border-radius: var(--radio); overflow: hidden; cursor: pointer;
   display: flex; flex-direction: column;
-  transition: transform .2s, box-shadow .2s;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  transition: transform .2s ease, border-color .2s ease;
   animation: aparecer .35s ease both;
 }
-.producto:hover, .producto:focus-visible { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(120,60,30,.15); outline: none; }
+.producto:hover, .producto:focus-visible { transform: translateY(-2px); border-color: rgba(216, 82, 46, 0.45); }
 @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } }
 
 .imagen {
-  aspect-ratio: 1 / 1; position: relative;
+  aspect-ratio: 1 / 1; position: relative; overflow: hidden;
   display: flex; align-items: flex-end; padding: 18px;
-  background: var(--naranja); color: var(--crema);
+  background: var(--naranja); color: var(--hueso);
 }
-.imagen.alt { background: var(--crema-2); color: var(--naranja); }
-.imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.imagen.alt { background: var(--crema-2); color: #1A1A1A; }
+.imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.producto:hover .imagen img { transform: scale(1.03); }
 .imagen .texto-placeholder {
   font-weight: 700; font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.05;
 }
-.imagen .firma { position: absolute; top: 16px; right: 18px; font-size: .75rem; font-weight: 700; opacity: .7; }
+.imagen .firma { position: absolute; top: 16px; right: 18px; font-size: .75rem; font-weight: 700; opacity: .82; }
 .etiqueta {
   position: absolute; top: 14px; left: 14px; z-index: 1;
   background: var(--tinta); color: var(--crema); font-size: .72rem; font-weight: 700;
@@ -367,7 +390,7 @@ button, input, select, textarea, dialog {
 }
 .info { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .info .cat { color: var(--naranja); font-size: .8rem; font-weight: 700; letter-spacing: .01em; }
-.info h3 { font-size: 1.08rem; font-weight: 700; letter-spacing: -.02em; }
+.info h3 { font-size: 1.08rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; min-height: 2.5em; }
 .info .material { color: var(--suave); font-size: .9rem; margin-bottom: 10px; }
 .info .precio,
 .detalle .precio {
@@ -381,6 +404,7 @@ button, input, select, textarea, dialog {
   border-radius: 2px;
   font-size: 0.85rem;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
   letter-spacing: 0.01em;
   box-shadow: none;
@@ -413,7 +437,9 @@ button, input, select, textarea, dialog {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: transform .2s ease, border-color .2s ease;
 }
+.combo-card:hover { transform: translateY(-2px); border-color: rgba(216, 82, 46, 0.45); }
 .combo-top {
   padding: 12px 16px 0;
   display: flex;
@@ -445,7 +471,8 @@ button, input, select, textarea, dialog {
   color: var(--naranja);
 }
 .combo-img.alt { background: var(--naranja); color: var(--hueso); }
-.combo-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.combo-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.combo-card:hover .combo-img img { transform: scale(1.03); }
 .combo-img .firma { position: absolute; top: 14px; right: 16px; font-size: .75rem; font-weight: 700; opacity: .7; }
 .combo-img .texto-placeholder { font-weight: 700; font-size: 1.4rem; letter-spacing: -.03em; line-height: 1.05; }
 .combo-cuerpo {
@@ -497,12 +524,14 @@ button, input, select, textarea, dialog {
   border-radius: 2px;
   font-size: 0.85rem;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 .combo-anterior {
   text-decoration: line-through;
   opacity: 0.5;
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
   color: #111111;
 }
 .combo-accion,
@@ -557,12 +586,22 @@ dialog::backdrop { background: rgba(29,26,23,.6); backdrop-filter: blur(3px); }
 }
 .modal-cuerpo { display: grid; grid-template-columns: 1fr 1fr; }
 .modal-cuerpo .imagen { aspect-ratio: auto; min-height: 300px; }
+.modal-cuerpo .imagen .firma { display: none; }
 .modal-cuerpo .imagen .texto-placeholder { font-size: 2.2rem; }
 .detalle { padding: 30px; display: flex; flex-direction: column; gap: 10px; }
 .detalle .cat { color: var(--naranja); font-size: .85rem; font-weight: 700; }
 .detalle h2 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
 .detalle dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; color: var(--suave); font-size: .95rem; margin-bottom: 8px; }
 .detalle dt { font-weight: 700; color: var(--tinta); }
+.detalle-pie {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+}
+.detalle-pie .precio { margin-top: 0; }
 
 @media (max-width: 640px) {
   .modal-cuerpo { grid-template-columns: 1fr; }

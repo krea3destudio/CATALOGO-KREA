@@ -86,7 +86,10 @@
             <dt>material</dt><dd>${escapar(p.material)}</dd>
             <dt>medidas</dt><dd>${escapar(p.medidas)}</dd>
           </dl>
-          <span class="precio">${precioTexto(p)}</span>
+          <div class="detalle-pie">
+            <span class="precio">${precioTexto(p)}</span>
+            <a class="combo-accion" href="${escapar(NEGOCIO.link)}" target="_blank" rel="noopener">consultar →</a>
+          </div>
         </div>
       </div>`;
     $("#modal").showModal();
