@@ -60,7 +60,7 @@ button, input, select, textarea, dialog {
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 #especial-fiestas, #catalogo, #combos, #pedidos-a-medida { scroll-margin-top: 76px; }
 
-/* Guía arquitectónica ortogonal (plano técnico) vinculada al scroll (solo escritorio) */
+/* Guía arquitectónica fluida con curvas suaves vinculada al scroll (desktop y mobile) */
 main.contenedor {
   position: relative;
   z-index: 2;
@@ -86,7 +86,7 @@ main.contenedor {
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.65;
+  opacity: 0.55;
 }
 .arch-arrow {
   fill: #D8522E;
@@ -94,13 +94,7 @@ main.contenedor {
   transition: opacity 0.2s ease;
 }
 .arch-arrow.is-shown {
-  opacity: 0.75;
-}
-@media (min-width: 769px) and (max-width: 1300px) {
-  main.contenedor { padding-left: 56px; }
-}
-@media (max-width: 768px) {
-  .architectural-guide { display: none; }
+  opacity: 0.7;
 }
 
 /* Filtro CSS para renderizar el PNG del logo en tono crema/hueso (#F4EFE6) */

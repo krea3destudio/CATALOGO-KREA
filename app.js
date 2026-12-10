@@ -127,6 +127,8 @@
   const menuToggle = $("#menu-toggle");
   const navbarLinks = $("#navbar-links");
   const archSvg = $("#architectural-guide");
+  const catalogoEl = $("#catalogo");
+  const combosEl = $("#combos");
   const pedidosEl = $("#pedidos-a-medida");
   const btnConsulta = $(".btn-consulta");
 
@@ -137,7 +139,7 @@
   let archEndY = 0;
 
   function actualizarDibujoGuia() {
-    if (!archPathEl || !archTotalLen || window.innerWidth <= 768) return;
+    if (!archPathEl || !archTotalLen) return;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const pctScroll = Math.min(1, window.scrollY / maxScroll);
     const factorViewport = 0.65 + pctScroll * 0.38;
@@ -151,59 +153,76 @@
 
   function construirGuiaArquitectonica() {
     if (!archSvg || !hero) return;
-    if (window.innerWidth <= 768) {
-      archSvg.innerHTML = "";
-      archPathEl = null;
-      archArrowEl = null;
-      return;
-    }
 
     archSvg.style.height = "0px";
     const W = document.documentElement.clientWidth || window.innerWidth;
     const H = document.documentElement.scrollHeight;
     if (!W || !H) return;
 
-    archStartY = hero.offsetTop + hero.offsetHeight + 24;
-    const yCruce = pedidosEl ? pedidosEl.getBoundingClientRect().top + window.scrollY : H - 260;
+    const esMobile = W <= 768;
+    archStartY = hero.offsetTop + hero.offsetHeight + 14;
 
-    let btnLeft = 140;
-    let targetY = yCruce + 150;
+    // Alturas reales de los espacios libres entre secciones
+    const yCat = catalogoEl
+      ? catalogoEl.getBoundingClientRect().top + window.scrollY - 22
+      : archStartY + (H - archStartY) * 0.28;
+    const yCombos = combosEl
+      ? combosEl.getBoundingClientRect().top + window.scrollY - 8
+      : archStartY + (H - archStartY) * 0.62;
+    const yPedidos = pedidosEl
+      ? pedidosEl.getBoundingClientRect().top + window.scrollY + 6
+      : H - 240;
+
+    let btnLeft = W * 0.15;
+    let btnMidX = W * 0.3;
+    let btnTop = yPedidos + 120;
+    let btnMidY = yPedidos + 140;
     if (btnConsulta) {
       const rBtn = btnConsulta.getBoundingClientRect();
       btnLeft = rBtn.left + window.scrollX;
-      targetY = rBtn.top + window.scrollY + rBtn.height * 0.5;
+      btnMidX = btnLeft + rBtn.width * 0.5;
+      btnTop = rBtn.top + window.scrollY;
+      btnMidY = btnTop + rBtn.height * 0.5;
     }
+
+    const xIzq = W * (esMobile ? 0.08 : 0.07);
+    const xDer = W * (esMobile ? 0.92 : 0.93);
+    const entrarPorIzq = !esMobile && btnLeft >= 70;
+
+    const targetX = entrarPorIzq ? btnLeft - 12 : btnMidX;
+    const targetY = entrarPorIzq ? btnMidY : btnTop - 10;
     archEndY = targetY;
 
-    // Coordenadas ortogonales limpias en el margen izquierdo (sin tocar nunca las tarjetas)
-    const x1 = Math.max(18, Math.min(btnLeft - 52, 42));
-    const x2 = Math.max(x1 + 14, btnLeft - 32);
-    const targetX = Math.max(x2 + 12, btnLeft - 12);
-    const r = Math.min(8, Math.max(4, (x2 - x1) * 0.4));
+    // Curvas Bézier suaves y ordenadas aprovechando los espacios libres entre secciones
+    const dPartes = [
+      // Arranca debajo del Hero a la derecha y cruza suave hacia la izquierda entre Fiestas y Catálogo
+      `M ${xDer.toFixed(1)} ${archStartY.toFixed(1)}`,
+      `C ${xDer.toFixed(1)} ${(archStartY + (yCat - archStartY) * 0.65).toFixed(1)}, ${xIzq.toFixed(1)} ${(archStartY + (yCat - archStartY) * 0.35).toFixed(1)}, ${xIzq.toFixed(1)} ${yCat.toFixed(1)}`,
+      // Baja por el catálogo y cruza amplio hacia la derecha en el espacio libre antes de Combos
+      `C ${xIzq.toFixed(1)} ${(yCat + (yCombos - yCat) * 0.55).toFixed(1)}, ${xDer.toFixed(1)} ${(yCat + (yCombos - yCat) * 0.45).toFixed(1)}, ${xDer.toFixed(1)} ${yCombos.toFixed(1)}`,
+      // Baja suave por Combos y cruza limpio hacia la izquierda antes de Pedidos a medida
+      `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.55).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.45).toFixed(1)}, ${xIzq.toFixed(1)} ${yPedidos.toFixed(1)}`,
+    ];
 
-    // Tramo 1: bajada recta por margen izq -> giro 90° suave en el espacio sobre Pedidos a medida
-    // Tramo 2: cruce horizontal a x2 -> giro 90° suave hacia abajo hasta altura exacta del botón
-    // Tramo 3: giro 90° hacia la derecha apuntando al borde izquierdo del botón "consultá tu pedido"
-    const d = [
-      `M ${x1.toFixed(1)} ${archStartY.toFixed(1)}`,
-      `L ${x1.toFixed(1)} ${(yCruce - r).toFixed(1)}`,
-      `Q ${x1.toFixed(1)} ${yCruce.toFixed(1)}, ${(x1 + r).toFixed(1)} ${yCruce.toFixed(1)}`,
-      `L ${(x2 - r).toFixed(1)} ${yCruce.toFixed(1)}`,
-      `Q ${x2.toFixed(1)} ${yCruce.toFixed(1)}, ${x2.toFixed(1)} ${(yCruce + r).toFixed(1)}`,
-      `L ${x2.toFixed(1)} ${(targetY - r).toFixed(1)}`,
-      `Q ${x2.toFixed(1)} ${targetY.toFixed(1)}, ${(x2 + r).toFixed(1)} ${targetY.toFixed(1)}`,
-      `L ${(targetX - 5).toFixed(1)} ${targetY.toFixed(1)}`,
-    ].join(" ");
-
-    // Punta de flecha triangular minimalista apuntando hacia la derecha
-    const ax = targetX;
-    const ay = targetY;
-    const arrowPoints = `${ax.toFixed(1)},${ay.toFixed(1)} ${(ax - 7).toFixed(1)},${(ay - 4).toFixed(1)} ${(ax - 7).toFixed(1)},${(ay + 4).toFixed(1)}`;
+    let arrowPoints = "";
+    if (entrarPorIzq) {
+      // Desktop: curva desde la izquierda entrando horizontal (→) al borde izquierdo del botón
+      dPartes.push(
+        `C ${xIzq.toFixed(1)} ${(yPedidos + (targetY - yPedidos) * 0.85).toFixed(1)}, ${(targetX - 55).toFixed(1)} ${targetY.toFixed(1)}, ${(targetX - 5).toFixed(1)} ${targetY.toFixed(1)}`
+      );
+      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX - 7).toFixed(1)},${(targetY - 4).toFixed(1)} ${(targetX - 7).toFixed(1)},${(targetY + 4).toFixed(1)}`;
+    } else {
+      // Mobile: curva suave hacia el centro del botón entrando vertical (↓) a su borde superior
+      dPartes.push(
+        `C ${xIzq.toFixed(1)} ${(yPedidos + (targetY - yPedidos) * 0.5).toFixed(1)}, ${targetX.toFixed(1)} ${(targetY - 42).toFixed(1)}, ${targetX.toFixed(1)} ${(targetY - 5).toFixed(1)}`
+      );
+      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX - 4).toFixed(1)},${(targetY - 7).toFixed(1)} ${(targetX + 4).toFixed(1)},${(targetY - 7).toFixed(1)}`;
+    }
 
     archSvg.style.height = `${H}px`;
     archSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     archSvg.innerHTML = `
-      <path id="arch-path" class="arch-path" d="${d}" />
+      <path id="arch-path" class="arch-path" d="${dPartes.join(" ")}" />
       <polygon id="arch-arrow" class="arch-arrow" points="${arrowPoints}" />`;
 
     archPathEl = $("#arch-path");
