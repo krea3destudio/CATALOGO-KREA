@@ -190,66 +190,52 @@
     }).join("");
   }
 
-  // Recorrido continuo SVG orgánico con 4-5 rulos amplios que termina apuntando a "consultá tu proyecto"
+  // Recorrido continuo SVG ordenado y arquitectónico: margen izq (1 bucle) -> cruce entre catálogo y combos (1 bucle centro-der) -> botón "consultá tu pedido"
   const pieEl = $("#contacto");
+  const combosEl = $("#combos");
   const btnConsulta = $(".btn-consulta");
   let clipRect = null;
   let inicioY = 0;
   let limiteMaxY = 0;
 
-  function generarPathOrganico(W, yInicio, targetX, targetY) {
+  function generarPathArquitectonico(W, yInicio, yCruce, targetX, targetY, entrarPorIzq) {
     const esMobile = W <= 640;
-    const xIzq = W * (esMobile ? 0.06 : 0.04);
-    const xDer = W * (esMobile ? 0.94 : 0.96);
-    const rBase = esMobile ? Math.min(58, W * 0.15) : Math.min(115, W * 0.09);
+    const xIzq = esMobile ? 22 : Math.max(48, W * 0.055);
+    const xDer = esMobile ? W - 22 : Math.min(W - 48, W * 0.945);
+    const r1 = esMobile ? 34 : Math.min(72, W * 0.055);
+    const r2 = esMobile ? 36 : Math.min(76, W * 0.058);
 
-    const tramoFinalAlto = esMobile ? 120 : 190;
-    const yAntesFinal = Math.max(yInicio + 260, targetY - tramoFinalAlto);
-    const altoCuerpo = yAntesFinal - yInicio;
+    // 1) Bajada prolija por el margen izquierdo con 1 bucle redondo suave en la mitad del catálogo
+    const yLoop1 = yInicio + (yCruce - yInicio) * 0.48;
+    let d = `M ${xIzq.toFixed(1)} ${yInicio.toFixed(1)}`;
+    // Baja vertical suave hasta la entrada del bucle izquierdo
+    d += ` C ${xIzq.toFixed(1)} ${(yInicio + (yLoop1 - yInicio) * 0.5).toFixed(1)}, ${xIzq.toFixed(1)} ${(yLoop1 - r1 * 1.4).toFixed(1)}, ${(xIzq + r1 * 0.35).toFixed(1)} ${(yLoop1 - r1).toFixed(1)}`;
+    // Bucle circular limpio hacia la derecha del margen izquierdo
+    d += ` C ${(xIzq + r1 * 1.9).toFixed(1)} ${(yLoop1 - r1).toFixed(1)}, ${(xIzq + r1 * 1.9).toFixed(1)} ${(yLoop1 + r1).toFixed(1)}, ${(xIzq + r1 * 0.35).toFixed(1)} ${(yLoop1 + r1).toFixed(1)}`;
+    // Vuelve suave al margen izquierdo y baja hasta la curva de giro hacia el cruce horizontal
+    d += ` C ${(xIzq - r1 * 0.35).toFixed(1)} ${(yLoop1 + r1).toFixed(1)}, ${xIzq.toFixed(1)} ${(yLoop1 + r1 * 2.2).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCruce - r2).toFixed(1)}`;
 
-    // Recorrido denso, juguetón y asimétrico con muchos rulos y espirales
-    const numVueltas = Math.max(8, Math.round(altoCuerpo / (esMobile ? 310 : 340)));
-    const altoPaso = altoCuerpo / numVueltas;
-    const escalas = [1.15, 0.78, 1.05, 0.88, 1.2, 0.82];
+    // 2) Giro redondeado y cruce horizontal limpio por el espacio entre Catálogo y Combos
+    const cx2 = W * (esMobile ? 0.62 : 0.66);
+    d += ` C ${xIzq.toFixed(1)} ${yCruce.toFixed(1)}, ${(xIzq + r2 * 1.2).toFixed(1)} ${yCruce.toFixed(1)}, ${(cx2 - r2).toFixed(1)} ${yCruce.toFixed(1)}`;
+    // Segundo bucle redondo simétrico en el centro-derecha sobre la línea de cruce
+    d += ` C ${(cx2 + r2 * 0.2).toFixed(1)} ${yCruce.toFixed(1)}, ${(cx2 + r2).toFixed(1)} ${(yCruce - r2 * 1.65).toFixed(1)}, ${cx2.toFixed(1)} ${(yCruce - r2 * 1.65).toFixed(1)}`;
+    d += ` C ${(cx2 - r2).toFixed(1)} ${(yCruce - r2 * 1.65).toFixed(1)}, ${(cx2 - r2 * 0.2).toFixed(1)} ${yCruce.toFixed(1)}, ${(cx2 + r2).toFixed(1)} ${yCruce.toFixed(1)}`;
 
-    let d = `M ${(W * 0.76).toFixed(1)} ${yInicio.toFixed(1)}`;
-    let y = yInicio;
-    let ladoIzq = true;
+    // Continúa hasta el margen derecho y gira suavemente hacia abajo
+    d += ` C ${(xDer - r2 * 0.8).toFixed(1)} ${yCruce.toFixed(1)}, ${xDer.toFixed(1)} ${yCruce.toFixed(1)}, ${xDer.toFixed(1)} ${(yCruce + r2).toFixed(1)}`;
 
-    for (let i = 0; i < numVueltas; i++) {
-      const yFinPaso = y + altoPaso;
-      const yMed = y + altoPaso * 0.52;
-      const isUltimo = i === numVueltas - 1;
-      const r = rBase * escalas[i % escalas.length];
-      const dir = ladoIzq ? -1 : 1;
-
-      const offsetAsim = ((i * 37) % 15) / 100;
-      const cx = ladoIzq
-        ? W * (esMobile ? 0.24 + offsetAsim : 0.18 + offsetAsim)
-        : W * (esMobile ? 0.76 - offsetAsim : 0.82 - offsetAsim);
-      const cy = yMed;
-
-      // El último rulo sale hacia el margen izquierdo para apuntar al costado izquierdo del botón
-      const xDest = isUltimo ? Math.max(8, Math.min(xIzq, targetX - (esMobile ? 6 : 60))) : (ladoIzq ? xIzq : xDer);
-
-      // Curva de entrada fluida hacia el bucle
-      d += ` C ${(cx - dir * r * 2.05).toFixed(1)} ${(y + altoPaso * 0.14).toFixed(1)}, ${(cx - dir * r * 1.1).toFixed(1)} ${(cy - r * 1.15).toFixed(1)}, ${(cx + dir * r * 0.92).toFixed(1)} ${(cy - r * 0.18).toFixed(1)}`;
-      // Rulo circular cerrado y orgánico (como dibujado a mano)
-      d += ` C ${(cx + dir * r * 1.62).toFixed(1)} ${(cy + r * 0.95).toFixed(1)}, ${(cx - dir * r * 0.68).toFixed(1)} ${(cy + r * 1.42).toFixed(1)}, ${(cx - dir * r * 1.02).toFixed(1)} ${(cy + r * 0.06).toFixed(1)}`;
-      // Salida ondulada con continuidad de tangente (S)
-      d += ` S ${(cx + dir * r * 0.85).toFixed(1)} ${(cy - r * 0.92).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
-
-      y = yFinPaso;
-      ladoIzq = !ladoIzq;
+    // 3) Descenso ordenado hacia el costado del botón "consultá tu pedido"
+    if (entrarPorIzq) {
+      // En desktop: baja por la derecha de Combos, cruza limpio sobre Pedidos a medida al margen izq y apunta al lado izquierdo del botón
+      const yGiroFinal = Math.max(yCruce + r2 * 1.8, targetY - 140);
+      d += ` C ${xDer.toFixed(1)} ${(yCruce + (yGiroFinal - yCruce) * 0.55).toFixed(1)}, ${xDer.toFixed(1)} ${yGiroFinal.toFixed(1)}, ${(xDer - r2).toFixed(1)} ${yGiroFinal.toFixed(1)}`;
+      d += ` C ${(W * 0.5).toFixed(1)} ${yGiroFinal.toFixed(1)}, ${xIzq.toFixed(1)} ${yGiroFinal.toFixed(1)}, ${xIzq.toFixed(1)} ${(yGiroFinal + 55).toFixed(1)}`;
+      d += ` C ${xIzq.toFixed(1)} ${targetY.toFixed(1)}, ${(targetX - 45).toFixed(1)} ${targetY.toFixed(1)}, ${targetX.toFixed(1)} ${targetY.toFixed(1)}`;
+    } else {
+      // En celular: baja prolijo por el margen derecho y gira horizontalmente hacia la izquierda apuntando exacto al costado derecho del botón
+      d += ` C ${xDer.toFixed(1)} ${(yCruce + (targetY - yCruce) * 0.65).toFixed(1)}, ${xDer.toFixed(1)} ${targetY.toFixed(1)}, ${targetX.toFixed(1)} ${targetY.toFixed(1)}`;
     }
-
-    // Tramo final: baja por el costado izquierdo y curva hacia la derecha apuntando al costado izquierdo de "consultá tu pedido"
-    const xEntrada = Math.max(4, targetX - (esMobile ? 10 : 110));
-    const ctrl1X = Math.max(4, xEntrada - (esMobile ? 2 : 18));
-    const ctrl1Y = targetY - tramoFinalAlto * 0.22;
-    const ctrl2X = Math.max(4, targetX - (esMobile ? 6 : 55));
-    const ctrl2Y = targetY;
-    d += ` C ${ctrl1X.toFixed(1)} ${ctrl1Y.toFixed(1)}, ${ctrl2X.toFixed(1)} ${ctrl2Y.toFixed(1)}, ${targetX.toFixed(1)} ${targetY.toFixed(1)}`;
 
     return d;
   }
@@ -274,21 +260,33 @@
     inicioY = hero ? hero.offsetTop + hero.offsetHeight : 0;
     const finFooterY = pieEl ? pieEl.offsetTop : H;
 
-    // Coordenadas exactas del costado izquierdo del botón "consultá tu pedido"
-    let targetX = Math.max(12, W * 0.1);
-    let targetY = Math.max(inicioY + 500, finFooterY - 90);
+    // Altura exacta del espacio libre entre la grilla del catálogo y la sección Combos
+    let yCruce = inicioY + (finFooterY - inicioY) * 0.58;
+    if (combosEl) {
+      const rCombos = combosEl.getBoundingClientRect();
+      yCruce = rCombos.top + window.scrollY - 8;
+    }
+
+    // Coordenadas exactas del botón "consultá tu pedido"
+    let targetX = W * 0.2;
+    let targetY = Math.max(yCruce + 240, finFooterY - 90);
+    let entrarPorIzq = W > 640;
     if (btnConsulta) {
       const rBtn = btnConsulta.getBoundingClientRect();
-      const margen = W <= 640 ? 8 : 14;
-      targetX = Math.max(6, rBtn.left + window.scrollX - margen);
+      const btnLeft = rBtn.left + window.scrollX;
+      const btnRight = rBtn.right + window.scrollX;
       targetY = rBtn.top + window.scrollY + rBtn.height * 0.5;
+      entrarPorIzq = btnLeft >= 80;
+      targetX = entrarPorIzq
+        ? btnLeft - 14
+        : Math.min(W - 16, btnRight + 14);
     }
     limiteMaxY = Math.min(finFooterY - 4, targetY + 45);
 
     svgFondo.style.height = `${H}px`;
     svgFondo.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
-    const d = generarPathOrganico(W, inicioY + 16, targetX, targetY);
+    const d = generarPathArquitectonico(W, inicioY + 24, yCruce, targetX, targetY, entrarPorIzq);
     svgFondo.innerHTML = `
       <defs>
         <path id="scroll-arrows-curve" d="${d}" fill="none" />
@@ -307,10 +305,9 @@
     if (curveEl && tpEl) {
       const esMobile = W <= 640;
       const len = curveEl.getTotalLength();
-      // Secuencia continua y tupida sin espacios (>>>>>>>) para un trazo fino tipo dibujo a mano
-      const pasoPx = esMobile ? 5.5 : 7.5;
-      const cant = Math.max(40, Math.ceil(len / pasoPx));
-      tpEl.textContent = ">".repeat(cant);
+      const pasoPx = esMobile ? 10.5 : 13.5;
+      const cant = Math.max(30, Math.ceil(len / pasoPx));
+      tpEl.textContent = "> ".repeat(cant).trim();
     }
 
     clipRect = $("#scroll-arrows-clip-rect");
