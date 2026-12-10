@@ -45,3 +45,45 @@ const PRODUCTOS = [
   { nombre: "Prototipo de producto", categoria: "prototipos a medida", precio: 0, material: "PLA / PETG / Resina", medidas: "Según diseño", descripcion: "Desarrollo de piezas a medida, de una unidad a series cortas.", imagen: "", destacado: true },
   { nombre: "Repuesto a medida", categoria: "prototipos a medida", precio: 5000, material: "PETG", medidas: "Según pieza", descripcion: "Reproducción de piezas rotas o discontinuadas. Precio desde.", imagen: "", destacado: false },
 ];
+
+// =====================================================
+//  COMBOS & PROMOS — editá o agregá packs acá
+// =====================================================
+const COMBOS = [
+  {
+    nombre: "Set Básico de Maquetación",
+    etiqueta: "PACK X3",
+    incluye: [
+      "10 árboles a escala 1:100",
+      "6 figuras humanas minimalistas",
+      "Set de mobiliario básico",
+    ],
+    precio: 14500,
+    precioAnterior: 17500,
+    imagen: "",
+  },
+  {
+    nombre: "Combo Escritorio",
+    etiqueta: "AHORRO 15%",
+    incluye: [
+      "Organizador de escritorio (PETG)",
+      "Soporte para celular regulable",
+      "Bandeja porta clips y tarjetas",
+    ],
+    precio: 19500,
+    precioAnterior: 23000,
+    imagen: "",
+  },
+  {
+    nombre: "Dúo Decoración",
+    etiqueta: "SET X2",
+    incluye: [
+      "Maceta geométrica con plato",
+      "Jarrón espiral 22 cm",
+      "Elección de color mate o crema",
+    ],
+    precio: 16500,
+    precioAnterior: 19500,
+    imagen: "",
+  },
+];

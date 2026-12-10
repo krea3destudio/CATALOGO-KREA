@@ -148,6 +148,39 @@
     });
   }
 
+  function renderCombos() {
+    const cont = $("#grilla-combos");
+    if (!cont || typeof COMBOS === "undefined") return;
+    cont.innerHTML = COMBOS.map((c, i) => {
+      const img = c.imagen
+        ? `<img src="${escapar(c.imagen)}" alt="${escapar(c.nombre)}" loading="lazy">`
+        : `<span class="firma">krea3d</span><span class="texto-placeholder">${escapar(c.nombre.toLowerCase())}</span>`;
+      const items = (c.incluye || []).map((item) => `<li>${escapar(item)}</li>`).join("");
+      const anterior = c.precioAnterior > 0
+        ? `<span class="combo-anterior">${formatoPrecio.format(c.precioAnterior)}</span>`
+        : "";
+      return `
+        <article class="combo-card">
+          <div class="combo-top">
+            <span class="combo-tag">${escapar(c.etiqueta)}</span>
+          </div>
+          <div class="combo-img${i % 2 === 1 ? " alt" : ""}">${img}</div>
+          <div class="combo-cuerpo">
+            <h3>${escapar(c.nombre)}</h3>
+            <ul class="combo-lista">${items}</ul>
+            <div class="combo-pie">
+              <div class="combo-precios">
+                <span class="combo-precio">${formatoPrecio.format(c.precio)}</span>
+                ${anterior}
+              </div>
+              <a class="combo-accion" href="${escapar(NEGOCIO.link)}" target="_blank" rel="noopener">pedir combo →</a>
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
   renderCategorias();
   renderProductos();
+  renderCombos();
 })();

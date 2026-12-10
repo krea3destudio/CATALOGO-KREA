@@ -23,7 +23,7 @@ body {
 }
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-#catalogo, #pedidos-a-medida { scroll-margin-top: 76px; }
+#catalogo, #combos, #pedidos-a-medida { scroll-margin-top: 76px; }
 
 /* Filtro CSS para renderizar el PNG del logo en tono crema/hueso (#F4EFE6) */
 .logo-blanco {
@@ -289,6 +289,129 @@ body {
 }
 
 .vacio { text-align: center; color: var(--suave); padding: 40px 0 80px; }
+
+/* Combos & Promos */
+.combos-seccion {
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  padding: 56px 0 72px;
+}
+.combos-seccion .titulo-seccion { margin-top: 0; }
+.grilla-combos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+@media (max-width: 900px) {
+  .grilla-combos { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .grilla-combos { grid-template-columns: 1fr; }
+}
+.combo-card {
+  background: #fff8f1;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.combo-top {
+  padding: 12px 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.combo-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #111111;
+  border: 1px solid #111111;
+  padding: 2px 7px;
+  border-radius: 2px;
+}
+.combo-img {
+  aspect-ratio: 4 / 3;
+  margin-top: 12px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px;
+  background: var(--crema-2);
+  color: var(--naranja);
+}
+.combo-img.alt { background: var(--naranja); color: var(--hueso); }
+.combo-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.combo-img .firma { position: absolute; top: 14px; right: 16px; font-size: .75rem; font-weight: 700; opacity: .7; }
+.combo-img .texto-placeholder { font-weight: 700; font-size: 1.4rem; letter-spacing: -.03em; line-height: 1.05; }
+.combo-cuerpo {
+  padding: 18px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.combo-cuerpo h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: -.02em;
+  margin-bottom: 10px;
+}
+.combo-lista {
+  list-style: none;
+  color: var(--suave);
+  font-size: 0.9rem;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.combo-lista li::before {
+  content: "— ";
+  color: var(--naranja);
+  font-weight: 700;
+}
+.combo-pie {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.combo-precios {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.combo-precio {
+  display: inline-flex;
+  width: fit-content;
+  background-color: #111111;
+  color: #F4EFE6;
+  padding: 3px 8px;
+  border-radius: 2px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.combo-anterior {
+  text-decoration: line-through;
+  opacity: 0.5;
+  font-size: 0.85rem;
+  color: #111111;
+}
+.combo-accion,
+.combo-accion:visited {
+  color: #111111;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: -.01em;
+  transition: color .15s ease;
+}
+.combo-accion:hover { color: var(--naranja); }
 
 /* Pedidos a medida */
 .pedidos-medida {
