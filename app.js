@@ -174,24 +174,18 @@
       : H - 240;
 
     let btnLeft = W * 0.15;
-    let btnMidX = W * 0.3;
-    let btnTop = yPedidos + 120;
+    let btnRight = W * 0.55;
     let btnMidY = yPedidos + 140;
     if (btnConsulta) {
       const rBtn = btnConsulta.getBoundingClientRect();
       btnLeft = rBtn.left + window.scrollX;
-      btnMidX = btnLeft + rBtn.width * 0.5;
-      btnTop = rBtn.top + window.scrollY;
-      btnMidY = btnTop + rBtn.height * 0.5;
+      btnRight = rBtn.right + window.scrollX;
+      btnMidY = rBtn.top + window.scrollY + rBtn.height * 0.5;
     }
 
     const xIzq = W * (esMobile ? 0.08 : 0.07);
     const xDer = W * (esMobile ? 0.92 : 0.93);
     const entrarPorIzq = !esMobile && btnLeft >= 70;
-
-    const targetX = entrarPorIzq ? btnLeft - 12 : btnMidX;
-    const targetY = entrarPorIzq ? btnMidY : btnTop - 10;
-    archEndY = targetY;
 
     // Curvas Bézier suaves y ordenadas aprovechando los espacios libres entre secciones
     const dPartes = [
@@ -200,23 +194,32 @@
       `C ${xDer.toFixed(1)} ${(archStartY + (yCat - archStartY) * 0.65).toFixed(1)}, ${xIzq.toFixed(1)} ${(archStartY + (yCat - archStartY) * 0.35).toFixed(1)}, ${xIzq.toFixed(1)} ${yCat.toFixed(1)}`,
       // Baja por el catálogo y cruza amplio hacia la derecha en el espacio libre antes de Combos
       `C ${xIzq.toFixed(1)} ${(yCat + (yCombos - yCat) * 0.55).toFixed(1)}, ${xDer.toFixed(1)} ${(yCat + (yCombos - yCat) * 0.45).toFixed(1)}, ${xDer.toFixed(1)} ${yCombos.toFixed(1)}`,
-      // Baja suave por Combos y cruza limpio hacia la izquierda antes de Pedidos a medida
-      `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.55).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.45).toFixed(1)}, ${xIzq.toFixed(1)} ${yPedidos.toFixed(1)}`,
     ];
 
     let arrowPoints = "";
+    const targetY = btnMidY;
+    archEndY = targetY;
+
     if (entrarPorIzq) {
-      // Desktop: curva desde la izquierda entrando horizontal (→) al borde izquierdo del botón
+      // Escritorio (> 768px): cruza limpio hacia la izquierda antes de Pedidos a medida y entra horizontal (→) al borde izquierdo del botón
+      const targetX = btnLeft - 12;
       dPartes.push(
+        `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.55).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.45).toFixed(1)}, ${xIzq.toFixed(1)} ${yPedidos.toFixed(1)}`,
         `C ${xIzq.toFixed(1)} ${(yPedidos + (targetY - yPedidos) * 0.85).toFixed(1)}, ${(targetX - 55).toFixed(1)} ${targetY.toFixed(1)}, ${(targetX - 5).toFixed(1)} ${targetY.toFixed(1)}`
       );
       arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX - 7).toFixed(1)},${(targetY - 4).toFixed(1)} ${(targetX - 7).toFixed(1)},${(targetY + 4).toFixed(1)}`;
     } else {
-      // Mobile: curva suave hacia el centro del botón entrando vertical (↓) a su borde superior
+      // Celular (<= 768px): se acomoda en el margen derecho libre (W - 12px), baja vertical sin tocar el texto y gira 90° a la izquierda (←) al borde derecho del botón
+      const xMargenDer = W - 12;
+      const targetX = Math.min(xMargenDer - 14, btnRight + 10);
+      const rCodo = Math.min(10, Math.max(4, (xMargenDer - targetX) * 0.35));
       dPartes.push(
-        `C ${xIzq.toFixed(1)} ${(yPedidos + (targetY - yPedidos) * 0.5).toFixed(1)}, ${targetX.toFixed(1)} ${(targetY - 42).toFixed(1)}, ${targetX.toFixed(1)} ${(targetY - 5).toFixed(1)}`
+        `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.5).toFixed(1)}, ${xMargenDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.5).toFixed(1)}, ${xMargenDer.toFixed(1)} ${yPedidos.toFixed(1)}`,
+        `L ${xMargenDer.toFixed(1)} ${(targetY - rCodo).toFixed(1)}`,
+        `Q ${xMargenDer.toFixed(1)} ${targetY.toFixed(1)}, ${(xMargenDer - rCodo).toFixed(1)} ${targetY.toFixed(1)}`,
+        `L ${(targetX + 5).toFixed(1)} ${targetY.toFixed(1)}`
       );
-      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX - 4).toFixed(1)},${(targetY - 7).toFixed(1)} ${(targetX + 4).toFixed(1)},${(targetY - 7).toFixed(1)}`;
+      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX + 7).toFixed(1)},${(targetY - 4).toFixed(1)} ${(targetX + 7).toFixed(1)},${(targetY + 4).toFixed(1)}`;
     }
 
     archSvg.style.height = `${H}px`;

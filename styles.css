@@ -631,6 +631,7 @@ main.contenedor {
 .btn-consulta,
 .btn-consulta:visited {
   display: inline-block;
+  width: fit-content;
   background-color: #111111;
   color: #F4EFE6;
   text-decoration: none;
