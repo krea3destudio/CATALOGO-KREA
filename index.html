@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>catálogo | krea3d.estudio</title>
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <nav id="navbar" class="navbar" aria-label="Navegación principal">
@@ -18,6 +18,7 @@
       </button>
       <div id="navbar-links" class="navbar-links">
         <a href="#inicio">Inicio</a>
+        <a href="#especial-fiestas">Especial Fiestas <span class="nav-punto" aria-hidden="true">●</span></a>
         <a href="#catalogo">Catálogo</a>
         <a href="#combos">Combos</a>
         <a href="#pedidos-a-medida">Pedidos a medida</a>
@@ -38,8 +39,78 @@
     </div>
   </header>
 
-  <main class="contenedor" id="catalogo">
-    <h2 class="titulo-seccion">catálogo</h2>
+  <main class="contenedor">
+    <section id="especial-fiestas" class="fiestas-seccion">
+      <h2 class="titulo-seccion">especial fiestas</h2>
+      <p class="nota-precios"><span class="nota-marcador">*</span> objetos de diseño, adornos geométricos y regalos impresos en 3D — edición limitada.</p>
+      <div class="grilla-fiestas">
+        <!-- Producto fiestas 1: reemplazá src con tu foto cuando la tengas -->
+        <article class="fiesta-card">
+          <div class="fiesta-top"><span class="fiesta-tag">EDICIÓN LIMITADA</span></div>
+          <div class="fiesta-img">
+            <img src="https://images.unsplash.com/photo-1607883567304-8ac65a46c331?auto=format&fit=crop&w=800&q=80" alt="Árbol Geométrico Facetado" loading="lazy" />
+          </div>
+          <div class="fiesta-cuerpo">
+            <h3>Árbol Geométrico Facetado</h3>
+            <span class="fiesta-medida">18 cm de alto · PLA mate</span>
+            <div class="fiesta-pie">
+              <span class="fiesta-precio">$ 9.500</span>
+              <a class="fiesta-accion" href="https://taplink.cc/krea3d.estudio" target="_blank" rel="noopener">encargar →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Producto fiestas 2: reemplazá src con tu foto cuando la tengas -->
+        <article class="fiesta-card">
+          <div class="fiesta-top"><span class="fiesta-tag">ENTREGA INMEDIATA</span></div>
+          <div class="fiesta-img">
+            <img src="https://images.unsplash.com/photo-1511022406504-605119708377?auto=format&fit=crop&w=800&q=80" alt="Set Adornos Minimal" loading="lazy" />
+          </div>
+          <div class="fiesta-cuerpo">
+            <h3>Set Adornos Minimal</h3>
+            <span class="fiesta-medida">Pack x6 · 7 cm · blanco y terracota</span>
+            <div class="fiesta-pie">
+              <span class="fiesta-precio">$ 7.800</span>
+              <a class="fiesta-accion" href="https://taplink.cc/krea3d.estudio" target="_blank" rel="noopener">encargar →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Producto fiestas 3: reemplazá src con tu foto cuando la tengas -->
+        <article class="fiesta-card">
+          <div class="fiesta-top"><span class="fiesta-tag">EDICIÓN LIMITADA</span></div>
+          <div class="fiesta-img">
+            <img src="https://images.unsplash.com/photo-1788115704359-d86688a6492d?auto=format&fit=crop&w=800&q=80" alt="Portavelas Voronoi" loading="lazy" />
+          </div>
+          <div class="fiesta-cuerpo">
+            <h3>Portavelas Voronoi</h3>
+            <span class="fiesta-medida">11 x 11 x 14 cm · incluye vela LED</span>
+            <div class="fiesta-pie">
+              <span class="fiesta-precio">$ 8.900</span>
+              <a class="fiesta-accion" href="https://taplink.cc/krea3d.estudio" target="_blank" rel="noopener">encargar →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Producto fiestas 4: reemplazá src con tu foto cuando la tengas -->
+        <article class="fiesta-card">
+          <div class="fiesta-top"><span class="fiesta-tag">ENTREGA INMEDIATA</span></div>
+          <div class="fiesta-img">
+            <img src="https://images.unsplash.com/photo-1607200866764-8c8b0bbbb6e2?auto=format&fit=crop&w=800&q=80" alt="Corona Aro Geométrica" loading="lazy" />
+          </div>
+          <div class="fiesta-cuerpo">
+            <h3>Corona Aro Geométrica</h3>
+            <span class="fiesta-medida">Ø 24 cm · PLA crema mate</span>
+            <div class="fiesta-pie">
+              <span class="fiesta-precio">$ 12.500</span>
+              <a class="fiesta-accion" href="https://taplink.cc/krea3d.estudio" target="_blank" rel="noopener">encargar →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <h2 class="titulo-seccion" id="catalogo">catálogo</h2>
     <p class="nota-precios"><span class="nota-marcador">*</span> los precios pueden variar según tamaño, escala y material.</p>
 
     <section class="controles">
@@ -155,7 +226,7 @@
     <div class="contenedor" id="pie-contenido"></div>
   </footer>
 
-  <script src="productos.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="productos.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

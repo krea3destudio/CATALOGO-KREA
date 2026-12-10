@@ -13,7 +13,7 @@
 html { scroll-behavior: smooth; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-body {
+html, body {
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-weight: 400;
   background: var(--crema);
@@ -21,9 +21,12 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+button, input, select, textarea, dialog {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-#catalogo, #combos, #pedidos-a-medida { scroll-margin-top: 76px; }
+#especial-fiestas, #catalogo, #combos, #pedidos-a-medida { scroll-margin-top: 76px; }
 
 /* Filtro CSS para renderizar el PNG del logo en tono crema/hueso (#F4EFE6) */
 .logo-blanco {
@@ -102,6 +105,7 @@ body {
 }
 .navbar-links a:hover { opacity: 1; }
 .navbar-links a:hover::after { transform: scaleX(1); }
+.nav-punto { font-size: 0.55rem; vertical-align: middle; margin-left: 3px; opacity: .9; }
 
 .menu-toggle {
   display: none;
@@ -200,6 +204,101 @@ body {
   font-size: clamp(1.9rem, 4.5vw, 2.75rem); font-weight: 700; letter-spacing: -.03em;
   margin-top: 48px; color: var(--naranja);
 }
+
+/* Especial Fiestas (cápsula estacional) */
+.fiestas-seccion {
+  background: #fff8f1;
+  border: 1px solid #D8522E;
+  border-radius: 6px;
+  padding: 36px 28px;
+  margin-top: 40px;
+}
+.fiestas-seccion .titulo-seccion { margin-top: 0; }
+.grilla-fiestas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+@media (max-width: 960px) {
+  .grilla-fiestas { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .fiestas-seccion { padding: 24px 18px; }
+  .grilla-fiestas { grid-template-columns: 1fr; }
+}
+.fiesta-card {
+  background: var(--crema);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.fiesta-top { padding: 12px 14px 0; }
+.fiesta-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #111111;
+  border: 1px solid #111111;
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+.fiesta-img {
+  aspect-ratio: 1 / 1;
+  margin: 10px 14px 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--crema-2);
+}
+.fiesta-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fiesta-cuerpo {
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.fiesta-cuerpo h3 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: -.02em;
+  margin-bottom: 4px;
+}
+.fiesta-medida {
+  color: var(--suave);
+  font-size: 0.85rem;
+  margin-bottom: 14px;
+}
+.fiesta-pie {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fiesta-precio {
+  display: inline-flex;
+  width: fit-content;
+  background-color: #111111;
+  color: #F4EFE6;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.fiesta-accion,
+.fiesta-accion:visited {
+  color: #111111;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: -.01em;
+  transition: color .15s ease;
+}
+.fiesta-accion:hover { color: var(--naranja); }
 
 /* Controles */
 .controles { display: flex; gap: 12px; margin: 20px 0 16px; flex-wrap: wrap; }
