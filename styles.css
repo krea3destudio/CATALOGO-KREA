@@ -60,41 +60,46 @@ button, input, select, textarea, dialog {
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 #especial-fiestas, #catalogo, #combos, #pedidos-a-medida { scroll-margin-top: 76px; }
 
-/* Capa de recorrido continuo de chevrones detrás del contenido */
+/* Guía vertical minimalista de lectura en el margen izquierdo (solo escritorio) */
 main.contenedor {
   position: relative;
   z-index: 2;
   background: transparent;
 }
-.scroll-arrows-path {
+.guia-lectura {
   position: absolute;
+  left: 28px;
   top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.35s ease;
 }
-.scroll-arrows-path.is-visible {
+.guia-lectura.is-visible {
   opacity: 1;
 }
-.scroll-arrows-text {
+.guia-linea {
+  width: 1.5px;
+  height: 0;
+  background-color: #D8522E;
+}
+.guia-marcador {
   font-family: 'KreaHelvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 13px;
   font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 1px;
-  fill: #D8522E;
-  opacity: 0.25;
+  line-height: 1;
+  color: #D8522E;
+  margin-top: 4px;
   user-select: none;
 }
-@media (max-width: 640px) {
-  .scroll-arrows-text {
-    font-size: 13px;
-    letter-spacing: 0.5px;
-    opacity: 0.24;
-  }
+@media (min-width: 769px) and (max-width: 1300px) {
+  main.contenedor { padding-left: 56px; }
+}
+@media (max-width: 768px) {
+  .guia-lectura { display: none; }
 }
 
 /* Filtro CSS para renderizar el PNG del logo en tono crema/hueso (#F4EFE6) */

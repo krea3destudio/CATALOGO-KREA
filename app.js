@@ -75,7 +75,7 @@
           <span class="precio">${precioTexto(p)}</span>
         </div>
       </article>`).join("");
-    if (typeof construirRecorrido === "function") requestAnimationFrame(construirRecorrido);
+    if (typeof actualizarGuia === "function") requestAnimationFrame(actualizarGuia);
   }
 
   function abrirModal(id, pos) {
@@ -126,22 +126,44 @@
   const hero = $("#inicio");
   const menuToggle = $("#menu-toggle");
   const navbarLinks = $("#navbar-links");
-  const svgFondo = $("#scroll-arrows-path");
+  const guiaLectura = $("#guia-lectura");
+  const guiaLinea = $("#guia-linea");
+  const pedidosEl = $("#pedidos-a-medida");
+
+  function actualizarGuia() {
+    if (!guiaLectura || !guiaLinea || !hero) return;
+    if (window.innerWidth <= 768) return;
+
+    const topInicio = hero.offsetTop + hero.offsetHeight + 28;
+    const finY = pedidosEl ? pedidosEl.offsetTop + 72 : document.documentElement.scrollHeight - 160;
+    const maxAlto = Math.max(0, finY - topInicio);
+
+    guiaLectura.style.top = `${topInicio}px`;
+
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pctScroll = Math.min(1, window.scrollY / maxScroll);
+    const factorViewport = 0.65 + pctScroll * 0.35;
+    const yActual = window.scrollY + window.innerHeight * factorViewport;
+    const altoLinea = Math.max(0, Math.min(maxAlto, yActual - topInicio));
+    guiaLinea.style.height = `${altoLinea.toFixed(1)}px`;
+  }
 
   if (navbar && hero) {
     const actualizarNavbar = () => {
       const visible = hero.getBoundingClientRect().bottom <= 0;
       navbar.classList.toggle("is-visible", visible);
-      if (svgFondo) svgFondo.classList.toggle("is-visible", visible);
+      if (guiaLectura) guiaLectura.classList.toggle("is-visible", visible);
       if (!visible && navbarLinks && menuToggle) {
         navbarLinks.classList.remove("abierto");
         menuToggle.setAttribute("aria-expanded", "false");
       }
+      actualizarGuia();
     };
     const observador = new IntersectionObserver(actualizarNavbar, { threshold: 0 });
     observador.observe(hero);
     window.addEventListener("scroll", actualizarNavbar, { passive: true });
     window.addEventListener("resize", actualizarNavbar, { passive: true });
+    window.addEventListener("load", actualizarNavbar);
     actualizarNavbar();
   }
 
@@ -190,147 +212,7 @@
     }).join("");
   }
 
-  // Recorrido continuo SVG ordenado y arquitectónico: margen izq (1 bucle) -> cruce entre catálogo y combos (1 bucle centro-der) -> botón "consultá tu pedido"
-  const pieEl = $("#contacto");
-  const combosEl = $("#combos");
-  const btnConsulta = $(".btn-consulta");
-  let clipRect = null;
-  let inicioY = 0;
-  let limiteMaxY = 0;
-
-  function generarPathArquitectonico(W, yInicio, yCruce, targetX, targetY, entrarPorIzq) {
-    const esMobile = W <= 640;
-    const xIzq = esMobile ? 22 : Math.max(48, W * 0.055);
-    const xDer = esMobile ? W - 22 : Math.min(W - 48, W * 0.945);
-    const r1 = esMobile ? 34 : Math.min(72, W * 0.055);
-    const r2 = esMobile ? 36 : Math.min(76, W * 0.058);
-
-    // 1) Bajada prolija por el margen izquierdo con 1 bucle redondo suave en la mitad del catálogo
-    const yLoop1 = yInicio + (yCruce - yInicio) * 0.48;
-    let d = `M ${xIzq.toFixed(1)} ${yInicio.toFixed(1)}`;
-    // Baja vertical suave hasta la entrada del bucle izquierdo
-    d += ` C ${xIzq.toFixed(1)} ${(yInicio + (yLoop1 - yInicio) * 0.5).toFixed(1)}, ${xIzq.toFixed(1)} ${(yLoop1 - r1 * 1.4).toFixed(1)}, ${(xIzq + r1 * 0.35).toFixed(1)} ${(yLoop1 - r1).toFixed(1)}`;
-    // Bucle circular limpio hacia la derecha del margen izquierdo
-    d += ` C ${(xIzq + r1 * 1.9).toFixed(1)} ${(yLoop1 - r1).toFixed(1)}, ${(xIzq + r1 * 1.9).toFixed(1)} ${(yLoop1 + r1).toFixed(1)}, ${(xIzq + r1 * 0.35).toFixed(1)} ${(yLoop1 + r1).toFixed(1)}`;
-    // Vuelve suave al margen izquierdo y baja hasta la curva de giro hacia el cruce horizontal
-    d += ` C ${(xIzq - r1 * 0.35).toFixed(1)} ${(yLoop1 + r1).toFixed(1)}, ${xIzq.toFixed(1)} ${(yLoop1 + r1 * 2.2).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCruce - r2).toFixed(1)}`;
-
-    // 2) Giro redondeado y cruce horizontal limpio por el espacio entre Catálogo y Combos
-    const cx2 = W * (esMobile ? 0.62 : 0.66);
-    d += ` C ${xIzq.toFixed(1)} ${yCruce.toFixed(1)}, ${(xIzq + r2 * 1.2).toFixed(1)} ${yCruce.toFixed(1)}, ${(cx2 - r2).toFixed(1)} ${yCruce.toFixed(1)}`;
-    // Segundo bucle redondo simétrico en el centro-derecha sobre la línea de cruce
-    d += ` C ${(cx2 + r2 * 0.2).toFixed(1)} ${yCruce.toFixed(1)}, ${(cx2 + r2).toFixed(1)} ${(yCruce - r2 * 1.65).toFixed(1)}, ${cx2.toFixed(1)} ${(yCruce - r2 * 1.65).toFixed(1)}`;
-    d += ` C ${(cx2 - r2).toFixed(1)} ${(yCruce - r2 * 1.65).toFixed(1)}, ${(cx2 - r2 * 0.2).toFixed(1)} ${yCruce.toFixed(1)}, ${(cx2 + r2).toFixed(1)} ${yCruce.toFixed(1)}`;
-
-    // Continúa hasta el margen derecho y gira suavemente hacia abajo
-    d += ` C ${(xDer - r2 * 0.8).toFixed(1)} ${yCruce.toFixed(1)}, ${xDer.toFixed(1)} ${yCruce.toFixed(1)}, ${xDer.toFixed(1)} ${(yCruce + r2).toFixed(1)}`;
-
-    // 3) Descenso ordenado hacia el costado del botón "consultá tu pedido"
-    if (entrarPorIzq) {
-      // En desktop: baja por la derecha de Combos, cruza limpio sobre Pedidos a medida al margen izq y apunta al lado izquierdo del botón
-      const yGiroFinal = Math.max(yCruce + r2 * 1.8, targetY - 140);
-      d += ` C ${xDer.toFixed(1)} ${(yCruce + (yGiroFinal - yCruce) * 0.55).toFixed(1)}, ${xDer.toFixed(1)} ${yGiroFinal.toFixed(1)}, ${(xDer - r2).toFixed(1)} ${yGiroFinal.toFixed(1)}`;
-      d += ` C ${(W * 0.5).toFixed(1)} ${yGiroFinal.toFixed(1)}, ${xIzq.toFixed(1)} ${yGiroFinal.toFixed(1)}, ${xIzq.toFixed(1)} ${(yGiroFinal + 55).toFixed(1)}`;
-      d += ` C ${xIzq.toFixed(1)} ${targetY.toFixed(1)}, ${(targetX - 45).toFixed(1)} ${targetY.toFixed(1)}, ${targetX.toFixed(1)} ${targetY.toFixed(1)}`;
-    } else {
-      // En celular: baja prolijo por el margen derecho y gira horizontalmente hacia la izquierda apuntando exacto al costado derecho del botón
-      d += ` C ${xDer.toFixed(1)} ${(yCruce + (targetY - yCruce) * 0.65).toFixed(1)}, ${xDer.toFixed(1)} ${targetY.toFixed(1)}, ${targetX.toFixed(1)} ${targetY.toFixed(1)}`;
-    }
-
-    return d;
-  }
-
-  function actualizarDibujoScroll() {
-    if (!clipRect) return;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const pctScroll = Math.min(1, window.scrollY / maxScroll);
-    const factorViewport = 0.78 + pctScroll * 0.25;
-    const altoScroll = Math.max(inicioY + 120, window.scrollY + window.innerHeight * factorViewport);
-    const altoRevelado = limiteMaxY ? Math.min(limiteMaxY, altoScroll) : altoScroll;
-    clipRect.setAttribute("height", altoRevelado.toFixed(0));
-  }
-
-  function construirRecorrido() {
-    if (!svgFondo) return;
-    svgFondo.style.height = "0px";
-    const W = document.documentElement.clientWidth || window.innerWidth;
-    const H = document.documentElement.scrollHeight;
-    if (!W || !H) return;
-
-    inicioY = hero ? hero.offsetTop + hero.offsetHeight : 0;
-    const finFooterY = pieEl ? pieEl.offsetTop : H;
-
-    // Altura exacta del espacio libre entre la grilla del catálogo y la sección Combos
-    let yCruce = inicioY + (finFooterY - inicioY) * 0.58;
-    if (combosEl) {
-      const rCombos = combosEl.getBoundingClientRect();
-      yCruce = rCombos.top + window.scrollY - 8;
-    }
-
-    // Coordenadas exactas del botón "consultá tu pedido"
-    let targetX = W * 0.2;
-    let targetY = Math.max(yCruce + 240, finFooterY - 90);
-    let entrarPorIzq = W > 640;
-    if (btnConsulta) {
-      const rBtn = btnConsulta.getBoundingClientRect();
-      const btnLeft = rBtn.left + window.scrollX;
-      const btnRight = rBtn.right + window.scrollX;
-      targetY = rBtn.top + window.scrollY + rBtn.height * 0.5;
-      entrarPorIzq = btnLeft >= 80;
-      targetX = entrarPorIzq
-        ? btnLeft - 14
-        : Math.min(W - 16, btnRight + 14);
-    }
-    limiteMaxY = Math.min(finFooterY - 4, targetY + 45);
-
-    svgFondo.style.height = `${H}px`;
-    svgFondo.setAttribute("viewBox", `0 0 ${W} ${H}`);
-
-    const d = generarPathArquitectonico(W, inicioY + 24, yCruce, targetX, targetY, entrarPorIzq);
-    svgFondo.innerHTML = `
-      <defs>
-        <path id="scroll-arrows-curve" d="${d}" fill="none" />
-        <clipPath id="scroll-arrows-clip" clipPathUnits="userSpaceOnUse">
-          <rect id="scroll-arrows-clip-rect" x="0" y="0" width="${W}" height="${Math.round(inicioY + 120)}" />
-        </clipPath>
-      </defs>
-      <g clip-path="url(#scroll-arrows-clip)">
-        <text class="scroll-arrows-text">
-          <textPath id="scroll-arrows-tp" href="#scroll-arrows-curve" xlink:href="#scroll-arrows-curve" startOffset="0%"></textPath>
-        </text>
-      </g>`;
-
-    const curveEl = $("#scroll-arrows-curve");
-    const tpEl = $("#scroll-arrows-tp");
-    if (curveEl && tpEl) {
-      const esMobile = W <= 640;
-      const len = curveEl.getTotalLength();
-      const pasoPx = esMobile ? 10.5 : 13.5;
-      const cant = Math.max(30, Math.ceil(len / pasoPx));
-      tpEl.textContent = "> ".repeat(cant).trim();
-    }
-
-    clipRect = $("#scroll-arrows-clip-rect");
-    actualizarDibujoScroll();
-  }
-
-  let rafScroll = 0;
-  window.addEventListener("scroll", () => {
-    if (rafScroll) return;
-    rafScroll = requestAnimationFrame(() => {
-      rafScroll = 0;
-      actualizarDibujoScroll();
-    });
-  }, { passive: true });
-
-  let timerResize = 0;
-  window.addEventListener("resize", () => {
-    clearTimeout(timerResize);
-    timerResize = setTimeout(construirRecorrido, 120);
-  }, { passive: true });
-
   renderCategorias();
   renderProductos();
   renderCombos();
-  window.addEventListener("load", construirRecorrido);
 })();
