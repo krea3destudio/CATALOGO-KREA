@@ -1,3 +1,26 @@
+/* Tipografía Helvetica embebida (Regular y Bold) */
+@font-face {
+  font-family: 'KreaHelvetica';
+  src: url('fonts/Helvetica.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KreaHelvetica';
+  src: url('fonts/Helvetica.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KreaHelvetica';
+  src: url('fonts/Helvetica-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Paleta tomada del Instagram de krea3d.estudio */
 :root {
   --naranja: #D8522E;
@@ -14,7 +37,7 @@ html { scroll-behavior: smooth; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
-  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
+  font-family: 'KreaHelvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-weight: 400;
   background: var(--crema);
   color: var(--tinta);
@@ -26,7 +49,7 @@ html, body {
   color: var(--hueso);
 }
 button, input, select, textarea, dialog {
-  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
+  font-family: 'KreaHelvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 :focus-visible {
   outline: 2px solid var(--naranja);
@@ -178,7 +201,7 @@ button, input, select, textarea, dialog {
   overflow: visible;
 }
 .rulo-texto {
-  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
+  font-family: 'KreaHelvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 1.5px;
