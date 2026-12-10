@@ -75,7 +75,7 @@
           <span class="precio">${precioTexto(p)}</span>
         </div>
       </article>`).join("");
-    if (typeof construirGuiaArquitectonica === "function") requestAnimationFrame(construirGuiaArquitectonica);
+    if (typeof construirTrail === "function") requestAnimationFrame(construirTrail);
   }
 
   function abrirModal(id, pos) {
@@ -126,51 +126,48 @@
   const hero = $("#inicio");
   const menuToggle = $("#menu-toggle");
   const navbarLinks = $("#navbar-links");
-  const archSvg = $("#architectural-guide");
+  const trailSvg = $("#krea-scroll-trail");
   const catalogoEl = $("#catalogo");
   const combosEl = $("#combos");
   const pedidosEl = $("#pedidos-a-medida");
   const btnConsulta = $(".btn-consulta");
 
-  let archPathEl = null;
-  let archArrowEl = null;
-  let archTotalLen = 0;
-  let archStartY = 0;
-  let archEndY = 0;
+  let trailClipRect = null;
+  let trailEndEl = null;
+  let trailStartY = 0;
+  let trailEndY = 0;
 
-  function actualizarDibujoGuia() {
-    if (!archPathEl || !archTotalLen) return;
+  function actualizarDibujoTrail() {
+    if (!trailClipRect) return;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const pctScroll = Math.min(1, window.scrollY / maxScroll);
-    const factorViewport = 0.65 + pctScroll * 0.38;
-    const yActual = window.scrollY + window.innerHeight * factorViewport;
-    const rango = Math.max(1, archEndY - archStartY);
-    const progreso = Math.max(0, Math.min(1, (yActual - archStartY) / rango));
+    const factorViewport = 0.68 + pctScroll * 0.36;
+    const altoScroll = Math.max(trailStartY + 80, window.scrollY + window.innerHeight * factorViewport);
+    const altoRevelado = Math.min(trailEndY + 32, altoScroll);
 
-    archPathEl.style.strokeDashoffset = (archTotalLen * (1 - progreso)).toFixed(1);
-    if (archArrowEl) archArrowEl.classList.toggle("is-shown", progreso >= 0.96);
+    trailClipRect.setAttribute("height", altoRevelado.toFixed(0));
+    if (trailEndEl) trailEndEl.classList.toggle("is-shown", altoRevelado >= trailEndY - 8);
   }
 
-  function construirGuiaArquitectonica() {
-    if (!archSvg || !hero) return;
+  function construirTrail() {
+    if (!trailSvg || !hero) return;
 
-    archSvg.style.height = "0px";
+    trailSvg.style.height = "0px";
     const W = document.documentElement.clientWidth || window.innerWidth;
     const H = document.documentElement.scrollHeight;
     if (!W || !H) return;
 
     const esMobile = W <= 768;
-    archStartY = hero.offsetTop + hero.offsetHeight + 14;
+    trailStartY = hero.offsetTop + hero.offsetHeight + 14;
 
-    // Alturas reales de los espacios libres entre secciones
     const yCat = catalogoEl
       ? catalogoEl.getBoundingClientRect().top + window.scrollY - 22
-      : archStartY + (H - archStartY) * 0.28;
+      : trailStartY + (H - trailStartY) * 0.28;
     const yCombos = combosEl
       ? combosEl.getBoundingClientRect().top + window.scrollY - 8
-      : archStartY + (H - archStartY) * 0.62;
+      : trailStartY + (H - trailStartY) * 0.62;
     const yPedidos = pedidosEl
-      ? pedidosEl.getBoundingClientRect().top + window.scrollY + 6
+      ? pedidosEl.getBoundingClientRect().top + window.scrollY + 4
       : H - 240;
 
     let btnLeft = W * 0.15;
@@ -183,70 +180,83 @@
       btnMidY = rBtn.top + window.scrollY + rBtn.height * 0.5;
     }
 
-    const xIzq = W * (esMobile ? 0.08 : 0.07);
-    const xDer = W * (esMobile ? 0.92 : 0.93);
-    const entrarPorIzq = !esMobile && btnLeft >= 70;
-
-    // Curvas Bézier suaves y ordenadas aprovechando los espacios libres entre secciones
-    const dPartes = [
-      // Arranca debajo del Hero a la derecha y cruza suave hacia la izquierda entre Fiestas y Catálogo
-      `M ${xDer.toFixed(1)} ${archStartY.toFixed(1)}`,
-      `C ${xDer.toFixed(1)} ${(archStartY + (yCat - archStartY) * 0.65).toFixed(1)}, ${xIzq.toFixed(1)} ${(archStartY + (yCat - archStartY) * 0.35).toFixed(1)}, ${xIzq.toFixed(1)} ${yCat.toFixed(1)}`,
-      // Baja por el catálogo y cruza amplio hacia la derecha en el espacio libre antes de Combos
-      `C ${xIzq.toFixed(1)} ${(yCat + (yCombos - yCat) * 0.55).toFixed(1)}, ${xDer.toFixed(1)} ${(yCat + (yCombos - yCat) * 0.45).toFixed(1)}, ${xDer.toFixed(1)} ${yCombos.toFixed(1)}`,
-    ];
-
-    let arrowPoints = "";
     const targetY = btnMidY;
-    archEndY = targetY;
+    trailEndY = targetY;
 
-    if (entrarPorIzq) {
-      // Escritorio (> 768px): cruza limpio hacia la izquierda antes de Pedidos a medida y entra horizontal (→) al borde izquierdo del botón
-      const targetX = btnLeft - 12;
-      dPartes.push(
-        `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.55).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.45).toFixed(1)}, ${xIzq.toFixed(1)} ${yPedidos.toFixed(1)}`,
-        `C ${xIzq.toFixed(1)} ${(yPedidos + (targetY - yPedidos) * 0.85).toFixed(1)}, ${(targetX - 55).toFixed(1)} ${targetY.toFixed(1)}, ${(targetX - 5).toFixed(1)} ${targetY.toFixed(1)}`
-      );
-      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX - 7).toFixed(1)},${(targetY - 4).toFixed(1)} ${(targetX - 7).toFixed(1)},${(targetY + 4).toFixed(1)}`;
+    let dPartes = [];
+    let arrowPoints = "";
+    let pulseX = 0;
+
+    if (!esMobile && btnLeft >= 70) {
+      // PC (> 768px): baja por espacio lateral izquierdo, curva S suave entre catálogo y combos,
+      // cruza limpia sobre "pedidos a medida" y entra horizontal (→) al borde izquierdo del botón
+      const xIzq = Math.max(24, Math.min(btnLeft - 56, W * 0.065));
+      const xDer = Math.min(W - 24, W * 0.935);
+      const targetX = btnLeft - 10;
+      pulseX = targetX - 4;
+
+      dPartes = [
+        `M ${xIzq.toFixed(1)} ${trailStartY.toFixed(1)}`,
+        `C ${xIzq.toFixed(1)} ${(trailStartY + (yCombos - trailStartY) * 0.65).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCombos - 90).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCombos - 20).toFixed(1)}`,
+        `C ${xIzq.toFixed(1)} ${(yCombos + 40).toFixed(1)}, ${xDer.toFixed(1)} ${(yCombos - 40).toFixed(1)}, ${xDer.toFixed(1)} ${(yCombos + 50).toFixed(1)}`,
+        `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.65).toFixed(1)}, ${xIzq.toFixed(1)} ${(yPedidos - 45).toFixed(1)}, ${xIzq.toFixed(1)} ${yPedidos.toFixed(1)}`,
+        `C ${xIzq.toFixed(1)} ${(yPedidos + (targetY - yPedidos) * 0.85).toFixed(1)}, ${(targetX - 55).toFixed(1)} ${targetY.toFixed(1)}, ${(targetX - 8).toFixed(1)} ${targetY.toFixed(1)}`,
+      ];
+      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX - 9).toFixed(1)},${(targetY - 5).toFixed(1)} ${(targetX - 9).toFixed(1)},${(targetY + 5).toFixed(1)}`;
     } else {
-      // Celular (<= 768px): se acomoda en el margen derecho libre (W - 12px), baja vertical sin tocar el texto y gira 90° a la izquierda (←) al borde derecho del botón
+      // Celular (<= 768px): zig-zag suave por los espacios horizontales libres entre bloques,
+      // baja por el margen derecho limpio y gira apuntando al borde derecho del botón (←)
+      const xIzq = 16;
+      const xDer = W - 16;
       const xMargenDer = W - 12;
       const targetX = Math.min(xMargenDer - 14, btnRight + 10);
-      const rCodo = Math.min(10, Math.max(4, (xMargenDer - targetX) * 0.35));
-      dPartes.push(
-        `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.5).toFixed(1)}, ${xMargenDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.5).toFixed(1)}, ${xMargenDer.toFixed(1)} ${yPedidos.toFixed(1)}`,
+      const rCodo = Math.min(12, Math.max(5, (xMargenDer - targetX) * 0.35));
+      pulseX = targetX + 4;
+
+      dPartes = [
+        `M ${xIzq.toFixed(1)} ${trailStartY.toFixed(1)}`,
+        `C ${(W * 0.45).toFixed(1)} ${trailStartY.toFixed(1)}, ${xDer.toFixed(1)} ${(trailStartY + 18).toFixed(1)}, ${xDer.toFixed(1)} ${(trailStartY + 48).toFixed(1)}`,
+        `C ${xDer.toFixed(1)} ${(trailStartY + (yCat - trailStartY) * 0.65).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCat - 35).toFixed(1)}, ${xIzq.toFixed(1)} ${yCat.toFixed(1)}`,
+        `C ${xIzq.toFixed(1)} ${(yCat + (yCombos - yCat) * 0.55).toFixed(1)}, ${xDer.toFixed(1)} ${(yCombos - 40).toFixed(1)}, ${xDer.toFixed(1)} ${yCombos.toFixed(1)}`,
+        `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.55).toFixed(1)}, ${xMargenDer.toFixed(1)} ${(yPedidos - 35).toFixed(1)}, ${xMargenDer.toFixed(1)} ${yPedidos.toFixed(1)}`,
         `L ${xMargenDer.toFixed(1)} ${(targetY - rCodo).toFixed(1)}`,
         `Q ${xMargenDer.toFixed(1)} ${targetY.toFixed(1)}, ${(xMargenDer - rCodo).toFixed(1)} ${targetY.toFixed(1)}`,
-        `L ${(targetX + 5).toFixed(1)} ${targetY.toFixed(1)}`
-      );
-      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX + 7).toFixed(1)},${(targetY - 4).toFixed(1)} ${(targetX + 7).toFixed(1)},${(targetY + 4).toFixed(1)}`;
+        `L ${(targetX + 8).toFixed(1)} ${targetY.toFixed(1)}`,
+      ];
+      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX + 9).toFixed(1)},${(targetY - 5).toFixed(1)} ${(targetX + 9).toFixed(1)},${(targetY + 5).toFixed(1)}`;
     }
 
-    archSvg.style.height = `${H}px`;
-    archSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    archSvg.innerHTML = `
-      <path id="arch-path" class="arch-path" d="${dPartes.join(" ")}" />
-      <polygon id="arch-arrow" class="arch-arrow" points="${arrowPoints}" />`;
+    trailSvg.style.height = `${H}px`;
+    trailSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    trailSvg.innerHTML = `
+      <defs>
+        <clipPath id="trail-clip" clipPathUnits="userSpaceOnUse">
+          <rect id="trail-clip-rect" x="0" y="0" width="${W}" height="${Math.round(trailStartY + 80)}" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#trail-clip)">
+        <path class="trail-path" d="${dPartes.join(" ")}" />
+      </g>
+      <g id="trail-end" class="trail-end">
+        <circle class="trail-pulse" cx="${pulseX.toFixed(1)}" cy="${targetY.toFixed(1)}" r="4.5" />
+        <polygon class="trail-arrow" points="${arrowPoints}" />
+      </g>`;
 
-    archPathEl = $("#arch-path");
-    archArrowEl = $("#arch-arrow");
-    archTotalLen = archPathEl.getTotalLength();
-    archPathEl.style.strokeDasharray = `${archTotalLen.toFixed(1)}`;
-    archPathEl.style.strokeDashoffset = `${archTotalLen.toFixed(1)}`;
-
-    actualizarDibujoGuia();
+    trailClipRect = $("#trail-clip-rect");
+    trailEndEl = $("#trail-end");
+    actualizarDibujoTrail();
   }
 
   if (navbar && hero) {
     const actualizarScroll = () => {
       const visible = hero.getBoundingClientRect().bottom <= 0;
       navbar.classList.toggle("is-visible", visible);
-      if (archSvg) archSvg.classList.toggle("is-visible", visible);
+      if (trailSvg) trailSvg.classList.toggle("is-visible", visible);
       if (!visible && navbarLinks && menuToggle) {
         navbarLinks.classList.remove("abierto");
         menuToggle.setAttribute("aria-expanded", "false");
       }
-      actualizarDibujoGuia();
+      actualizarDibujoTrail();
     };
     const observador = new IntersectionObserver(actualizarScroll, { threshold: 0 });
     observador.observe(hero);
@@ -256,16 +266,16 @@
     window.addEventListener("resize", () => {
       clearTimeout(timerResize);
       timerResize = setTimeout(() => {
-        construirGuiaArquitectonica();
+        construirTrail();
         actualizarScroll();
       }, 100);
     }, { passive: true });
 
     window.addEventListener("load", () => {
-      construirGuiaArquitectonica();
+      construirTrail();
       actualizarScroll();
     });
-    construirGuiaArquitectonica();
+    construirTrail();
     actualizarScroll();
   }
 
