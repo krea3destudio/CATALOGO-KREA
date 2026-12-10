@@ -14,7 +14,7 @@ html { scroll-behavior: smooth; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
   font-weight: 400;
   background: var(--crema);
   color: var(--tinta);
@@ -26,7 +26,7 @@ html, body {
   color: var(--hueso);
 }
 button, input, select, textarea, dialog {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, 'Inter', Arial, sans-serif;
 }
 :focus-visible {
   outline: 2px solid var(--naranja);
