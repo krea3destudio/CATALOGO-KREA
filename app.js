@@ -122,11 +122,13 @@
   const hero = $("#inicio");
   const menuToggle = $("#menu-toggle");
   const navbarLinks = $("#navbar-links");
+  const svgFondo = $("#scroll-arrows-path");
 
   if (navbar && hero) {
     const actualizarNavbar = () => {
       const visible = hero.getBoundingClientRect().bottom <= 0;
       navbar.classList.toggle("is-visible", visible);
+      if (svgFondo) svgFondo.classList.toggle("is-visible", visible);
       if (!visible && navbarLinks && menuToggle) {
         navbarLinks.classList.remove("abierto");
         menuToggle.setAttribute("aria-expanded", "false");
@@ -184,55 +186,56 @@
     }).join("");
   }
 
-  // Recorrido continuo SVG de chevrones en el fondo con clipPath progresivo al scrollear
-  const svgFondo = $("#bg-arrows-svg");
+  // Recorrido continuo SVG orgánico con bucles circulares amplios y revelado progresivo al scrollear
   const pieEl = $("#contacto");
   let clipRect = null;
   let inicioY = 0;
 
-  function generarPathVertical(W, yInicio, yFin) {
+  function generarPathOrganico(W, yInicio, yFin) {
     const esMobile = W <= 640;
-    const xIzq = W * (esMobile ? 0.12 : 0.06);
-    const xDer = W * (esMobile ? 0.88 : 0.94);
-    const xCen = W * 0.5;
-    const r = esMobile ? Math.min(46, W * 0.11) : Math.min(86, W * 0.08);
-    const altoTotal = Math.max(600, yFin - yInicio);
-    const pasos = Math.max(3, Math.round(altoTotal / 650));
+    const xIzq = W * (esMobile ? 0.14 : 0.08);
+    const xDer = W * (esMobile ? 0.86 : 0.92);
+    const r = esMobile ? Math.min(54, W * 0.13) : Math.min(108, W * 0.095);
+    const altoTotal = Math.max(650, yFin - yInicio);
+    const pasos = Math.max(3, Math.round(altoTotal / 700));
     const altoPaso = altoTotal / pasos;
 
-    let d = `M ${xDer.toFixed(1)} ${yInicio.toFixed(1)}`;
+    let d = `M ${(W * 0.78).toFixed(1)} ${yInicio.toFixed(1)}`;
     let y = yInicio;
-    let haciaIzq = true;
+    let ladoIzq = true;
 
     for (let i = 0; i < pasos; i++) {
       const yFinPaso = y + altoPaso;
       const yMed = y + altoPaso * 0.5;
+      const xDest = ladoIzq ? xIzq : xDer;
 
-      // 2 o 3 bucles/rulos suaves distribuidos a lo largo del recorrido
-      const hacerRulo = (i === 0 && pasos >= 3) || i === Math.floor(pasos / 2) || (pasos >= 5 && i === pasos - 1);
+      // 2 o 3 rulos circulares amplios hacia los costados con curvas Bézier C/S fluidas
+      const hacerRulo = i === 0 || i === Math.floor(pasos / 2) || (pasos >= 5 && i === pasos - 1);
       if (hacerRulo) {
-        const dir = haciaIzq ? -1 : 1;
-        const cx = xCen + dir * (W * 0.05);
+        const dir = ladoIzq ? -1 : 1;
+        const cx = ladoIzq ? W * (esMobile ? 0.34 : 0.24) : W * (esMobile ? 0.66 : 0.76);
         const cy = yMed;
-        const xDest = haciaIzq ? xIzq : xDer;
-        d += ` C ${(cx - dir * r * 2.2).toFixed(1)} ${(y + altoPaso * 0.2).toFixed(1)}, ${(cx - dir * r * 0.9).toFixed(1)} ${(cy - r * 0.9).toFixed(1)}, ${(cx + dir * r * 0.6).toFixed(1)} ${cy.toFixed(1)}`;
-        d += ` C ${(cx + dir * r * 1.1).toFixed(1)} ${(cy + r * 0.85).toFixed(1)}, ${(cx - dir * r * 0.8).toFixed(1)} ${(cy + r * 0.95).toFixed(1)}, ${(cx - dir * r * 0.7).toFixed(1)} ${(cy - r * 0.25).toFixed(1)}`;
-        d += ` C ${(cx - dir * r * 0.6).toFixed(1)} ${(cy - r * 1.1).toFixed(1)}, ${(cx + dir * r * 1.3).toFixed(1)} ${(cy - r * 0.1).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
+        // Entrada curva amplia hacia el costado del rulo
+        d += ` C ${(cx - dir * r * 1.9).toFixed(1)} ${(y + altoPaso * 0.18).toFixed(1)}, ${(cx - dir * r * 1.2).toFixed(1)} ${(cy - r * 1.05).toFixed(1)}, ${(cx + dir * r * 0.85).toFixed(1)} ${(cy - r * 0.15).toFixed(1)}`;
+        // Bucle circular redondeado (C + S para continuidad de tangente)
+        d += ` C ${(cx + dir * r * 1.45).toFixed(1)} ${(cy + r * 0.85).toFixed(1)}, ${(cx - dir * r * 0.55).toFixed(1)} ${(cy + r * 1.35).toFixed(1)}, ${(cx - dir * r * 0.95).toFixed(1)} ${(cy + r * 0.1).toFixed(1)}`;
+        d += ` S ${(cx + dir * r * 0.75).toFixed(1)} ${(cy - r * 0.85).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
       } else {
-        const xOrig = haciaIzq ? xDer : xIzq;
-        const xDest = haciaIzq ? xIzq : xDer;
-        d += ` C ${xOrig.toFixed(1)} ${(y + altoPaso * 0.45).toFixed(1)}, ${xDest.toFixed(1)} ${(y + altoPaso * 0.55).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
+        // Onda orgánica asimétrica suave
+        const xCtrl1 = ladoIzq ? W * 0.85 : W * 0.15;
+        const xCtrl2 = ladoIzq ? W * 0.08 : W * 0.92;
+        d += ` C ${xCtrl1.toFixed(1)} ${(y + altoPaso * 0.35).toFixed(1)}, ${xCtrl2.toFixed(1)} ${(y + altoPaso * 0.68).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
       }
 
       y = yFinPaso;
-      haciaIzq = !haciaIzq;
+      ladoIzq = !ladoIzq;
     }
     return d;
   }
 
   function actualizarDibujoScroll() {
     if (!clipRect) return;
-    const altoRevelado = Math.max(inicioY + 280, window.scrollY + window.innerHeight * 0.75);
+    const altoRevelado = Math.max(inicioY + 120, window.scrollY + window.innerHeight * 0.78);
     clipRect.setAttribute("height", altoRevelado.toFixed(0));
   }
 
@@ -249,23 +252,23 @@
     svgFondo.style.height = `${H}px`;
     svgFondo.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
-    const d = generarPathVertical(W, inicioY + 12, Math.max(inicioY + 400, finY - 12));
-    const flechas = "&gt; ".repeat(360).trim();
+    const d = generarPathOrganico(W, inicioY + 18, Math.max(inicioY + 450, finY - 18));
+    const flechas = "&gt; ".repeat(420).trim();
 
     svgFondo.innerHTML = `
       <defs>
-        <path id="bg-arrows-path" d="${d}" fill="none" />
-        <clipPath id="bg-arrows-clip" clipPathUnits="userSpaceOnUse">
-          <rect id="bg-arrows-clip-rect" x="0" y="0" width="${W}" height="${Math.round(inicioY + 280)}" />
+        <path id="scroll-arrows-curve" d="${d}" fill="none" />
+        <clipPath id="scroll-arrows-clip" clipPathUnits="userSpaceOnUse">
+          <rect id="scroll-arrows-clip-rect" x="0" y="0" width="${W}" height="${Math.round(inicioY + 120)}" />
         </clipPath>
       </defs>
-      <g clip-path="url(#bg-arrows-clip)">
-        <text class="bg-arrows-text">
-          <textPath href="#bg-arrows-path" xlink:href="#bg-arrows-path" startOffset="0%">${flechas}</textPath>
+      <g clip-path="url(#scroll-arrows-clip)">
+        <text class="scroll-arrows-text">
+          <textPath href="#scroll-arrows-curve" xlink:href="#scroll-arrows-curve" startOffset="0%">${flechas}</textPath>
         </text>
       </g>`;
 
-    clipRect = $("#bg-arrows-clip-rect");
+    clipRect = $("#scroll-arrows-clip-rect");
     actualizarDibujoScroll();
   }
 
