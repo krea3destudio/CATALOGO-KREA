@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>catálogo | krea3d.estudio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -16,9 +13,13 @@
         <img src="img/logo-krea.png" alt="krea3d.estudio" class="logo-blanco navbar-logo" />
         <span>krea3d.estudio</span>
       </a>
-      <div class="navbar-links">
+      <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <div id="navbar-links" class="navbar-links">
         <a href="#inicio">Inicio</a>
         <a href="#catalogo">Catálogo</a>
+        <a href="#pedidos-a-medida">Pedidos a medida</a>
         <a href="#contacto">Contacto</a>
       </div>
     </div>
@@ -54,6 +55,12 @@
     <p id="contador" class="contador"></p>
     <section id="grilla" class="grilla"></section>
     <p id="vacio" class="vacio" hidden>no encontramos productos con esos filtros.</p>
+
+    <section id="pedidos-a-medida" class="pedidos-medida">
+      <h2 class="titulo-seccion">pedidos a medida</h2>
+      <p>hacemos maquetas arquitectónicas, prototipos y piezas personalizadas a partir de tu diseño, plano o archivo 3D.</p>
+      <a class="btn-consulta" href="https://taplink.cc/krea3d.estudio" target="_blank" rel="noopener">consultá tu proyecto</a>
+    </section>
   </main>
 
   <dialog id="modal">

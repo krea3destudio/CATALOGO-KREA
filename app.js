@@ -114,15 +114,28 @@
   $("#modal .cerrar").addEventListener("click", () => $("#modal").close());
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").close(); });
 
-  // Mostrar barra fija al scrollear más allá del banner principal
+  // Barra fija: sombra al scrollear y menú hamburguesa en mobile
   const navbar = $("#navbar");
-  const hero = $("#inicio");
-  if (navbar && hero) {
-    const observador = new IntersectionObserver(
-      ([entrada]) => navbar.classList.toggle("visible", !entrada.isIntersecting),
-      { threshold: 0 }
-    );
-    observador.observe(hero);
+  const menuToggle = $("#menu-toggle");
+  const navbarLinks = $("#navbar-links");
+
+  if (navbar) {
+    const actualizarScroll = () => navbar.classList.toggle("scrolled", window.scrollY > 10);
+    window.addEventListener("scroll", actualizarScroll, { passive: true });
+    actualizarScroll();
+  }
+
+  if (menuToggle && navbarLinks) {
+    menuToggle.addEventListener("click", () => {
+      const abierto = navbarLinks.classList.toggle("abierto");
+      menuToggle.setAttribute("aria-expanded", abierto);
+    });
+    navbarLinks.addEventListener("click", (e) => {
+      if (e.target.tagName === "A") {
+        navbarLinks.classList.remove("abierto");
+        menuToggle.setAttribute("aria-expanded", "false");
+      }
+    });
   }
 
   renderCategorias();

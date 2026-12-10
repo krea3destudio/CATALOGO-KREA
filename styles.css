@@ -1,10 +1,10 @@
 /* Paleta tomada del Instagram de krea3d.estudio */
 :root {
-  --naranja: #e25128;
-  --naranja-osc: #c7421d;
+  --naranja: #D8522E;
+  --naranja-osc: #b84222;
   --crema: #f0e6dc;
   --crema-2: #e7dacb;
-  --hueso: #f4efe6;
+  --hueso: #F4EFE6;
   --tinta: #1d1a17;
   --suave: #6f655c;
   --radio: 6px;
@@ -14,14 +14,16 @@ html { scroll-behavior: smooth; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 400;
   background: var(--crema);
   color: var(--tinta);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-#catalogo { scroll-margin-top: 76px; }
+#catalogo, #pedidos-a-medida { scroll-margin-top: 76px; }
 
 /* Filtro CSS para renderizar el PNG del logo en tono crema/hueso (#F4EFE6) */
 .logo-blanco {
@@ -38,16 +40,10 @@ body {
   z-index: 1000;
   background: var(--naranja);
   color: var(--hueso);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transform: translateY(-100%);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform .3s ease, opacity .3s ease;
+  transition: box-shadow .25s ease;
 }
-.navbar.visible {
-  transform: translateY(0);
-  opacity: 1;
-  pointer-events: auto;
+.navbar.scrolled {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 .navbar-contenido {
   display: flex;
@@ -56,6 +52,7 @@ body {
   gap: 16px;
   padding-top: 12px;
   padding-bottom: 12px;
+  position: relative;
 }
 .navbar-marca {
   display: flex;
@@ -63,7 +60,7 @@ body {
   gap: 12px;
   text-decoration: none;
   color: var(--hueso);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.05rem;
   letter-spacing: -.02em;
 }
@@ -79,8 +76,9 @@ body {
 .navbar-links a {
   color: var(--hueso);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 500;
   font-size: .95rem;
+  letter-spacing: -.01em;
   opacity: .9;
   position: relative;
   transition: opacity .2s ease;
@@ -91,7 +89,7 @@ body {
   left: 0;
   right: 0;
   bottom: -4px;
-  height: 2px;
+  height: 1.5px;
   background: var(--hueso);
   transform: scaleX(0);
   transition: transform .2s ease;
@@ -99,54 +97,95 @@ body {
 .navbar-links a:hover { opacity: 1; }
 .navbar-links a:hover::after { transform: scaleX(1); }
 
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 6px;
+}
+.menu-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--hueso);
+  border-radius: 2px;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
 /* Encabezado */
 .hero {
   background: var(--naranja);
   color: var(--hueso);
-  padding: 64px 0 48px;
+  padding: 108px 0 52px;
   position: relative;
   overflow: hidden;
 }
 .hero-layout {
   display: flex;
   align-items: center;
-  gap: clamp(28px, 5vw, 60px);
+  gap: clamp(24px, 4vw, 48px);
 }
 .hero-logo {
-  width: clamp(140px, 22vw, 230px);
+  width: clamp(130px, 16vw, 195px);
   height: auto;
   flex-shrink: 0;
 }
 .hero-texto { min-width: 0; }
 .marca { font-weight: 700; font-size: 1rem; letter-spacing: -.01em; opacity: .9; }
 .hero h1 {
-  font-size: clamp(2.6rem, 7vw, 5rem);
-  font-weight: 800;
-  letter-spacing: -.045em;
-  line-height: .95;
-  margin: 14px 0 14px;
+  font-size: clamp(2rem, 4.2vw, 3.8rem);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.05;
+  white-space: nowrap;
+  margin: 12px 0 12px;
 }
-.hero p { font-size: 1.05rem; opacity: .9; }
+.hero p { font-size: 1.05rem; font-weight: 400; opacity: .9; }
 .flechas {
-  display: block; margin-top: 24px;
-  font-weight: 800; font-size: 1.6rem; letter-spacing: .1em; opacity: .55;
+  display: block; margin-top: 22px;
+  font-weight: 700; font-size: 1.5rem; letter-spacing: .1em; opacity: .55;
 }
 
 @media (max-width: 720px) {
-  .hero { padding: 44px 0 36px; }
+  .hero { padding: 92px 0 38px; }
   .hero-layout {
     flex-direction: column;
     align-items: flex-start;
-    gap: 22px;
+    gap: 20px;
   }
-  .hero-logo { width: 150px; }
-  .navbar-marca span { display: none; }
-  .navbar-links { gap: 16px; }
-  .navbar-links a { font-size: .9rem; }
+  .hero-logo { width: 140px; }
+  .hero h1 {
+    white-space: normal;
+    font-size: clamp(2rem, 9vw, 2.75rem);
+  }
+  .menu-toggle { display: flex; }
+  .navbar-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--naranja);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 8px 24px 16px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
+  .navbar-links.abierto { display: flex; }
+  .navbar-links a {
+    width: 100%;
+    padding: 10px 0;
+    font-size: 1rem;
+  }
 }
 
 .titulo-seccion {
-  font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -.04em;
+  font-size: clamp(1.9rem, 4.5vw, 2.75rem); font-weight: 700; letter-spacing: -.03em;
   margin-top: 48px; color: var(--naranja);
 }
 
@@ -195,7 +234,7 @@ body {
 .imagen.alt { background: var(--crema-2); color: var(--naranja); }
 .imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .imagen .texto-placeholder {
-  font-weight: 800; font-size: 1.7rem; letter-spacing: -.04em; line-height: 1;
+  font-weight: 700; font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.05;
 }
 .imagen .firma { position: absolute; top: 16px; right: 18px; font-size: .75rem; font-weight: 700; opacity: .7; }
 .etiqueta {
@@ -204,18 +243,56 @@ body {
   padding: 3px 10px; border-radius: 999px;
 }
 .info { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-.info .cat { color: var(--naranja); font-size: .8rem; font-weight: 700; }
-.info h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; }
-.info .material { color: var(--suave); font-size: .9rem; }
-.info .precio { margin-top: auto; padding-top: 8px; font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
+.info .cat { color: var(--naranja); font-size: .8rem; font-weight: 700; letter-spacing: .01em; }
+.info h3 { font-size: 1.08rem; font-weight: 700; letter-spacing: -.02em; }
+.info .material { color: var(--suave); font-size: .9rem; margin-bottom: 10px; }
+.info .precio,
+.detalle .precio {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: auto;
+  background-color: #1A1A1A;
+  color: #F4EFE6;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
 
 .vacio { text-align: center; color: var(--suave); padding: 40px 0 80px; }
+
+/* Pedidos a medida */
+.pedidos-medida {
+  border-top: 1px solid var(--crema-2);
+  padding: 40px 0 64px;
+}
+.pedidos-medida .titulo-seccion { margin-top: 0; margin-bottom: 12px; }
+.pedidos-medida p {
+  max-width: 60ch;
+  color: var(--suave);
+  font-size: 1.02rem;
+  margin-bottom: 20px;
+}
+.btn-consulta {
+  display: inline-block;
+  background: var(--naranja);
+  color: var(--hueso);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: .95rem;
+  padding: 11px 22px;
+  border-radius: 2px;
+  transition: background .2s ease;
+}
+.btn-consulta:hover { background: var(--naranja-osc); }
 
 /* Modal */
 dialog {
   margin: auto; border: 0; border-radius: var(--radio);
   background: #fff8f1; color: var(--tinta);
   width: min(760px, 92vw); padding: 0; overflow: hidden;
+  font-family: inherit;
 }
 dialog::backdrop { background: rgba(29,26,23,.6); backdrop-filter: blur(3px); }
 .cerrar {
@@ -225,13 +302,12 @@ dialog::backdrop { background: rgba(29,26,23,.6); backdrop-filter: blur(3px); }
 }
 .modal-cuerpo { display: grid; grid-template-columns: 1fr 1fr; }
 .modal-cuerpo .imagen { aspect-ratio: auto; min-height: 300px; }
-.modal-cuerpo .imagen .texto-placeholder { font-size: 2.4rem; }
+.modal-cuerpo .imagen .texto-placeholder { font-size: 2.2rem; }
 .detalle { padding: 30px; display: flex; flex-direction: column; gap: 10px; }
 .detalle .cat { color: var(--naranja); font-size: .85rem; font-weight: 700; }
-.detalle h2 { font-size: 1.7rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
-.detalle dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; color: var(--suave); font-size: .95rem; }
+.detalle h2 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+.detalle dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; color: var(--suave); font-size: .95rem; margin-bottom: 8px; }
 .detalle dt { font-weight: 700; color: var(--tinta); }
-.detalle .precio { font-size: 2rem; font-weight: 800; letter-spacing: -.03em; color: var(--naranja); margin-top: auto; }
 
 @media (max-width: 640px) {
   .modal-cuerpo { grid-template-columns: 1fr; }
