@@ -184,88 +184,88 @@
     }).join("");
   }
 
-  // Recorrido continuo SVG de chevrones en el fondo con dibujo progresivo al scrollear
-  const paginaFondo = $("#pagina-fondo");
-  const svgFondo = $("#recorrido-fondo");
-  let mascaraPath = null;
-  let longitudRecorrido = 0;
+  // Recorrido continuo SVG de chevrones en el fondo con clipPath progresivo al scrollear
+  const svgFondo = $("#bg-arrows-svg");
+  const pieEl = $("#contacto");
+  let clipRect = null;
+  let inicioY = 0;
 
-  function generarPathVertical(W, H) {
+  function generarPathVertical(W, yInicio, yFin) {
     const esMobile = W <= 640;
-    const xIzq = W * (esMobile ? 0.14 : 0.08);
-    const xDer = W * (esMobile ? 0.86 : 0.92);
+    const xIzq = W * (esMobile ? 0.12 : 0.06);
+    const xDer = W * (esMobile ? 0.88 : 0.94);
     const xCen = W * 0.5;
-    const r = esMobile ? Math.min(44, W * 0.11) : Math.min(82, W * 0.08);
-    const pasos = Math.max(3, Math.round(H / 680));
-    const altoPaso = (H - 60) / pasos;
+    const r = esMobile ? Math.min(46, W * 0.11) : Math.min(86, W * 0.08);
+    const altoTotal = Math.max(600, yFin - yInicio);
+    const pasos = Math.max(3, Math.round(altoTotal / 650));
+    const altoPaso = altoTotal / pasos;
 
-    let d = `M ${xDer.toFixed(1)} 20`;
-    let y = 20;
+    let d = `M ${xDer.toFixed(1)} ${yInicio.toFixed(1)}`;
+    let y = yInicio;
     let haciaIzq = true;
 
     for (let i = 0; i < pasos; i++) {
-      const yFin = y + altoPaso;
+      const yFinPaso = y + altoPaso;
       const yMed = y + altoPaso * 0.5;
 
-      // En pasos intermedios dibujamos un bucle/rulo característico en el centro
-      if (i === 1 || (pasos >= 4 && i === pasos - 2)) {
+      // 2 o 3 bucles/rulos suaves distribuidos a lo largo del recorrido
+      const hacerRulo = (i === 0 && pasos >= 3) || i === Math.floor(pasos / 2) || (pasos >= 5 && i === pasos - 1);
+      if (hacerRulo) {
         const dir = haciaIzq ? -1 : 1;
-        const cx = xCen + dir * (W * 0.04);
+        const cx = xCen + dir * (W * 0.05);
         const cy = yMed;
         const xDest = haciaIzq ? xIzq : xDer;
         d += ` C ${(cx - dir * r * 2.2).toFixed(1)} ${(y + altoPaso * 0.2).toFixed(1)}, ${(cx - dir * r * 0.9).toFixed(1)} ${(cy - r * 0.9).toFixed(1)}, ${(cx + dir * r * 0.6).toFixed(1)} ${cy.toFixed(1)}`;
         d += ` C ${(cx + dir * r * 1.1).toFixed(1)} ${(cy + r * 0.85).toFixed(1)}, ${(cx - dir * r * 0.8).toFixed(1)} ${(cy + r * 0.95).toFixed(1)}, ${(cx - dir * r * 0.7).toFixed(1)} ${(cy - r * 0.25).toFixed(1)}`;
-        d += ` C ${(cx - dir * r * 0.6).toFixed(1)} ${(cy - r * 1.1).toFixed(1)}, ${(cx + dir * r * 1.3).toFixed(1)} ${(cy - r * 0.1).toFixed(1)}, ${xDest.toFixed(1)} ${yFin.toFixed(1)}`;
+        d += ` C ${(cx - dir * r * 0.6).toFixed(1)} ${(cy - r * 1.1).toFixed(1)}, ${(cx + dir * r * 1.3).toFixed(1)} ${(cy - r * 0.1).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
       } else {
         const xOrig = haciaIzq ? xDer : xIzq;
         const xDest = haciaIzq ? xIzq : xDer;
-        d += ` C ${xOrig.toFixed(1)} ${(y + altoPaso * 0.45).toFixed(1)}, ${xDest.toFixed(1)} ${(y + altoPaso * 0.55).toFixed(1)}, ${xDest.toFixed(1)} ${yFin.toFixed(1)}`;
+        d += ` C ${xOrig.toFixed(1)} ${(y + altoPaso * 0.45).toFixed(1)}, ${xDest.toFixed(1)} ${(y + altoPaso * 0.55).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
       }
 
-      y = yFin;
+      y = yFinPaso;
       haciaIzq = !haciaIzq;
     }
     return d;
   }
 
   function actualizarDibujoScroll() {
-    if (!paginaFondo || !mascaraPath || !longitudRecorrido) return;
-    const rect = paginaFondo.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const avance = (vh * 0.82 - rect.top) / Math.max(1, rect.height);
-    const progreso = Math.max(0.05, Math.min(1, avance));
-    mascaraPath.style.strokeDashoffset = (longitudRecorrido * (1 - progreso)).toFixed(1);
+    if (!clipRect) return;
+    const altoRevelado = Math.max(inicioY + 280, window.scrollY + window.innerHeight * 0.75);
+    clipRect.setAttribute("height", altoRevelado.toFixed(0));
   }
 
   function construirRecorrido() {
-    if (!paginaFondo || !svgFondo) return;
-    const W = paginaFondo.offsetWidth;
-    const H = paginaFondo.offsetHeight;
+    if (!svgFondo) return;
+    svgFondo.style.height = "0px";
+    const W = document.documentElement.clientWidth || window.innerWidth;
+    const H = document.documentElement.scrollHeight;
     if (!W || !H) return;
 
-    const esMobile = W <= 640;
-    const d = generarPathVertical(W, H);
+    inicioY = hero ? hero.offsetTop + hero.offsetHeight : 0;
+    const finY = pieEl ? pieEl.offsetTop : H;
+
+    svgFondo.style.height = `${H}px`;
     svgFondo.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+    const d = generarPathVertical(W, inicioY + 12, Math.max(inicioY + 400, finY - 12));
+    const flechas = "&gt; ".repeat(360).trim();
+
     svgFondo.innerHTML = `
       <defs>
-        <path id="trazo-guia" d="${d}" fill="none" />
-        <mask id="mascara-recorrido">
-          <path id="trazo-mascara" d="${d}" fill="none" stroke="white" stroke-width="${esMobile ? 46 : 64}" stroke-linecap="round" stroke-linejoin="round" />
-        </mask>
+        <path id="bg-arrows-path" d="${d}" fill="none" />
+        <clipPath id="bg-arrows-clip" clipPathUnits="userSpaceOnUse">
+          <rect id="bg-arrows-clip-rect" x="0" y="0" width="${W}" height="${Math.round(inicioY + 280)}" />
+        </clipPath>
       </defs>
-      <text class="recorrido-texto" mask="url(#mascara-recorrido)">
-        <textPath id="texto-recorrido" href="#trazo-guia" startOffset="0%"></textPath>
-      </text>`;
+      <g clip-path="url(#bg-arrows-clip)">
+        <text class="bg-arrows-text">
+          <textPath href="#bg-arrows-path" xlink:href="#bg-arrows-path" startOffset="0%">${flechas}</textPath>
+        </text>
+      </g>`;
 
-    mascaraPath = $("#trazo-mascara");
-    const textPath = $("#texto-recorrido");
-    longitudRecorrido = mascaraPath.getTotalLength();
-    mascaraPath.style.strokeDasharray = `${longitudRecorrido.toFixed(1)}`;
-
-    const pasoPx = esMobile ? 12.5 : 17.5;
-    const cantidad = Math.ceil(longitudRecorrido / pasoPx);
-    textPath.textContent = "> ".repeat(cantidad).trim();
-
+    clipRect = $("#bg-arrows-clip-rect");
     actualizarDibujoScroll();
   }
 

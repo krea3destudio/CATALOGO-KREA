@@ -39,11 +39,12 @@ html { scroll-behavior: smooth; }
 html, body {
   font-family: 'KreaHelvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-weight: 400;
-  background: var(--crema);
+  background: #F4EFE6;
   color: var(--tinta);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+body { position: relative; }
 ::selection {
   background: var(--naranja);
   color: var(--hueso);
@@ -60,38 +61,34 @@ button, input, select, textarea, dialog {
 #especial-fiestas, #catalogo, #combos, #pedidos-a-medida { scroll-margin-top: 76px; }
 
 /* Capa de recorrido continuo de chevrones detrás del contenido */
-.pagina-fondo {
+main.contenedor {
   position: relative;
-  overflow: hidden;
+  z-index: 2;
+  background: transparent;
 }
-.pagina-fondo > main.contenedor {
-  position: relative;
-  z-index: 1;
-}
-.recorrido-fondo {
+.bg-arrows-svg {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   overflow: hidden;
 }
-.recorrido-texto {
+.bg-arrows-text {
   font-family: 'KreaHelvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-weight: 700;
-  font-size: 18px;
+  font-size: 22px;
   letter-spacing: 2px;
   fill: #D8522E;
-  opacity: 0.20;
+  opacity: 0.35;
   user-select: none;
 }
 @media (max-width: 640px) {
-  .recorrido-texto {
-    font-size: 13px;
+  .bg-arrows-text {
+    font-size: 15px;
     letter-spacing: 1.5px;
-    opacity: 0.18;
+    opacity: 0.30;
   }
 }
 
@@ -199,6 +196,7 @@ button, input, select, textarea, dialog {
   color: var(--hueso);
   padding: 64px 0 48px;
   position: relative;
+  z-index: 3;
   overflow: hidden;
 }
 .hero-layout {
@@ -299,7 +297,7 @@ button, input, select, textarea, dialog {
 
 /* Especial Fiestas (cápsula estacional) */
 .fiestas-seccion {
-  background: #fff8f1;
+  background: transparent;
   border: 1px solid #D8522E;
   border-radius: 6px;
   padding: 36px 28px;
@@ -319,12 +317,14 @@ button, input, select, textarea, dialog {
   .grilla-fiestas { grid-template-columns: 1fr; }
 }
 .fiesta-card {
-  background: var(--crema);
+  background-color: #F4EFE6;
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 4px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  position: relative;
+  z-index: 2;
   transition: transform .2s ease, border-color .2s ease;
 }
 .fiesta-card:hover { transform: translateY(-2px); border-color: rgba(216, 82, 46, 0.45); }
@@ -446,9 +446,10 @@ button, input, select, textarea, dialog {
   .imagen .texto-placeholder { font-size: 1.15rem; }
 }
 .producto {
-  background: #fff8f1; border-radius: var(--radio); overflow: hidden; cursor: pointer;
+  background-color: #F4EFE6; border-radius: var(--radio); overflow: hidden; cursor: pointer;
   display: flex; flex-direction: column;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  position: relative; z-index: 2;
+  border: 1px solid rgba(0, 0, 0, 0.12);
   transition: transform .2s ease, border-color .2s ease;
   animation: aparecer .35s ease both;
 }
@@ -515,12 +516,14 @@ button, input, select, textarea, dialog {
   .grilla-combos { grid-template-columns: 1fr; }
 }
 .combo-card {
-  background: #fff8f1;
+  background-color: #F4EFE6;
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 4px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  position: relative;
+  z-index: 2;
   transition: transform .2s ease, border-color .2s ease;
 }
 .combo-card:hover { transform: translateY(-2px); border-color: rgba(216, 82, 46, 0.45); }
@@ -693,7 +696,7 @@ dialog::backdrop { background: rgba(29,26,23,.6); backdrop-filter: blur(3px); }
 }
 
 /* Pie */
-.pie { background: var(--naranja); color: #F4EFE6; padding: 32px 0; font-size: .95rem; }
+.pie { background: var(--naranja); color: #F4EFE6; padding: 32px 0; font-size: .95rem; position: relative; z-index: 3; }
 .pie .contenedor { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
 .pie strong { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
 .pie a,
