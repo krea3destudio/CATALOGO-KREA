@@ -114,6 +114,17 @@
   $("#modal .cerrar").addEventListener("click", () => $("#modal").close());
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").close(); });
 
+  // Mostrar barra fija al scrollear más allá del banner principal
+  const navbar = $("#navbar");
+  const hero = $("#inicio");
+  if (navbar && hero) {
+    const observador = new IntersectionObserver(
+      ([entrada]) => navbar.classList.toggle("visible", !entrada.isIntersecting),
+      { threshold: 0 }
+    );
+    observador.observe(hero);
+  }
+
   renderCategorias();
   renderProductos();
 })();

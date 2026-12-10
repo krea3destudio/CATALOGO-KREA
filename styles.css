@@ -4,11 +4,13 @@
   --naranja-osc: #c7421d;
   --crema: #f0e6dc;
   --crema-2: #e7dacb;
+  --hueso: #f4efe6;
   --tinta: #1d1a17;
   --suave: #6f655c;
   --radio: 6px;
 }
 
+html { scroll-behavior: smooth; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -19,27 +21,128 @@ body {
 }
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+#catalogo { scroll-margin-top: 76px; }
+
+/* Filtro CSS para renderizar el PNG del logo en tono crema/hueso (#F4EFE6) */
+.logo-blanco {
+  filter: brightness(0) invert(1) sepia(10%) saturate(200%) brightness(97%);
+  display: block;
+}
+
+/* Barra de navegación fija (Sticky Navbar) */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background: var(--naranja);
+  color: var(--hueso);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .3s ease, opacity .3s ease;
+}
+.navbar.visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.navbar-contenido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.navbar-marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--hueso);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -.02em;
+}
+.navbar-logo {
+  height: 36px;
+  width: auto;
+}
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.navbar-links a {
+  color: var(--hueso);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .95rem;
+  opacity: .9;
+  position: relative;
+  transition: opacity .2s ease;
+}
+.navbar-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: var(--hueso);
+  transform: scaleX(0);
+  transition: transform .2s ease;
+}
+.navbar-links a:hover { opacity: 1; }
+.navbar-links a:hover::after { transform: scaleX(1); }
 
 /* Encabezado */
 .hero {
   background: var(--naranja);
-  color: var(--crema);
-  padding: 56px 0 40px;
+  color: var(--hueso);
+  padding: 64px 0 48px;
   position: relative;
   overflow: hidden;
 }
+.hero-layout {
+  display: flex;
+  align-items: center;
+  gap: clamp(28px, 5vw, 60px);
+}
+.hero-logo {
+  width: clamp(140px, 22vw, 230px);
+  height: auto;
+  flex-shrink: 0;
+}
+.hero-texto { min-width: 0; }
 .marca { font-weight: 700; font-size: 1rem; letter-spacing: -.01em; opacity: .9; }
 .hero h1 {
-  font-size: clamp(2.6rem, 8vw, 5.5rem);
+  font-size: clamp(2.6rem, 7vw, 5rem);
   font-weight: 800;
   letter-spacing: -.045em;
   line-height: .95;
-  margin: 18px 0 14px;
+  margin: 14px 0 14px;
 }
 .hero p { font-size: 1.05rem; opacity: .9; }
 .flechas {
-  display: block; margin-top: 28px;
+  display: block; margin-top: 24px;
   font-weight: 800; font-size: 1.6rem; letter-spacing: .1em; opacity: .55;
+}
+
+@media (max-width: 720px) {
+  .hero { padding: 44px 0 36px; }
+  .hero-layout {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+  .hero-logo { width: 150px; }
+  .navbar-marca span { display: none; }
+  .navbar-links { gap: 16px; }
+  .navbar-links a { font-size: .9rem; }
 }
 
 .titulo-seccion {

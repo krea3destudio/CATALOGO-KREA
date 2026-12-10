@@ -10,16 +10,33 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="hero">
-    <div class="contenedor">
-      <span class="marca" id="marca"></span>
-      <h1 id="slogan"></h1>
-      <p id="subtitulo"></p>
-      <span class="flechas" aria-hidden="true">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</span>
+  <nav id="navbar" class="navbar" aria-label="Navegación principal">
+    <div class="contenedor navbar-contenido">
+      <a href="#inicio" class="navbar-marca">
+        <img src="img/logo-krea.png" alt="krea3d.estudio" class="logo-blanco navbar-logo" />
+        <span>krea3d.estudio</span>
+      </a>
+      <div class="navbar-links">
+        <a href="#inicio">Inicio</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="inicio">
+    <div class="contenedor hero-layout">
+      <img src="img/logo-krea.png" alt="Logo Krea3D" class="logo-blanco hero-logo" />
+      <div class="hero-texto">
+        <span class="marca" id="marca"></span>
+        <h1 id="slogan"></h1>
+        <p id="subtitulo"></p>
+        <span class="flechas" aria-hidden="true">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</span>
+      </div>
     </div>
   </header>
 
-  <main class="contenedor">
+  <main class="contenedor" id="catalogo">
     <h2 class="titulo-seccion">catálogo</h2>
 
     <section class="controles">
@@ -44,7 +61,7 @@
     <div id="modal-contenido"></div>
   </dialog>
 
-  <footer class="pie">
+  <footer class="pie" id="contacto">
     <div class="contenedor" id="pie-contenido"></div>
   </footer>
 
