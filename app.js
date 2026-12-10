@@ -120,18 +120,19 @@
   const navbarLinks = $("#navbar-links");
 
   if (navbar && hero) {
-    const observador = new IntersectionObserver(
-      ([entrada]) => {
-        const visible = !entrada.isIntersecting;
-        navbar.classList.toggle("is-visible", visible);
-        if (!visible && navbarLinks && menuToggle) {
-          navbarLinks.classList.remove("abierto");
-          menuToggle.setAttribute("aria-expanded", "false");
-        }
-      },
-      { threshold: 0 }
-    );
+    const actualizarNavbar = () => {
+      const visible = hero.getBoundingClientRect().bottom <= 0;
+      navbar.classList.toggle("is-visible", visible);
+      if (!visible && navbarLinks && menuToggle) {
+        navbarLinks.classList.remove("abierto");
+        menuToggle.setAttribute("aria-expanded", "false");
+      }
+    };
+    const observador = new IntersectionObserver(actualizarNavbar, { threshold: 0 });
     observador.observe(hero);
+    window.addEventListener("scroll", actualizarNavbar, { passive: true });
+    window.addEventListener("resize", actualizarNavbar, { passive: true });
+    actualizarNavbar();
   }
 
   if (menuToggle && navbarLinks) {
