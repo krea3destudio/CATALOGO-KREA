@@ -150,7 +150,7 @@
 
   function renderCombos() {
     const cont = $("#grilla-combos");
-    if (!cont || typeof COMBOS === "undefined") return;
+    if (!cont || cont.children.length > 0 || typeof COMBOS === "undefined") return;
     cont.innerHTML = COMBOS.map((c, i) => {
       const img = c.imagen
         ? `<img src="${escapar(c.imagen)}" alt="${escapar(c.nombre)}" loading="lazy">`
