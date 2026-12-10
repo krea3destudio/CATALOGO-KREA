@@ -21,7 +21,7 @@ const NEGOCIO = {
   instagram: "@krea3d.estudio",
   instagramUrl: "https://www.instagram.com/krea3d.estudio/",
   igDmBase: "https://ig.me/m/krea3d.estudio",
-  link: "https://ig.me/m/krea3d.estudio?text=Hola%20Krea!%20Vengo%20del%20cat%C3%A1logo%20web%20y%20quer%C3%ADa%20consultar%20por%20un%20pedido%20a%20medida.",
+  link: "https://ig.me/m/krea3d.estudio?text=Hola!%20Quiero%20consultar%20por%20un%20presupuesto%20para%20un%20proyecto%20o%20impresi%C3%B3n%203D",
 };
 
 const CATEGORIAS = [
