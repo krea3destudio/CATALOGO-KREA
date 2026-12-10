@@ -75,7 +75,7 @@
           <span class="precio">${precioTexto(p)}</span>
         </div>
       </article>`).join("");
-    if (typeof actualizarGuia === "function") requestAnimationFrame(actualizarGuia);
+    if (typeof construirGuiaArquitectonica === "function") requestAnimationFrame(construirGuiaArquitectonica);
   }
 
   function abrirModal(id, pos) {
@@ -126,45 +126,125 @@
   const hero = $("#inicio");
   const menuToggle = $("#menu-toggle");
   const navbarLinks = $("#navbar-links");
-  const guiaLectura = $("#guia-lectura");
-  const guiaLinea = $("#guia-linea");
+  const archSvg = $("#architectural-guide");
   const pedidosEl = $("#pedidos-a-medida");
+  const btnConsulta = $(".btn-consulta");
 
-  function actualizarGuia() {
-    if (!guiaLectura || !guiaLinea || !hero) return;
-    if (window.innerWidth <= 768) return;
+  let archPathEl = null;
+  let archArrowEl = null;
+  let archTotalLen = 0;
+  let archStartY = 0;
+  let archEndY = 0;
 
-    const topInicio = hero.offsetTop + hero.offsetHeight + 28;
-    const finY = pedidosEl ? pedidosEl.offsetTop + 72 : document.documentElement.scrollHeight - 160;
-    const maxAlto = Math.max(0, finY - topInicio);
-
-    guiaLectura.style.top = `${topInicio}px`;
-
+  function actualizarDibujoGuia() {
+    if (!archPathEl || !archTotalLen || window.innerWidth <= 768) return;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const pctScroll = Math.min(1, window.scrollY / maxScroll);
-    const factorViewport = 0.65 + pctScroll * 0.35;
+    const factorViewport = 0.65 + pctScroll * 0.38;
     const yActual = window.scrollY + window.innerHeight * factorViewport;
-    const altoLinea = Math.max(0, Math.min(maxAlto, yActual - topInicio));
-    guiaLinea.style.height = `${altoLinea.toFixed(1)}px`;
+    const rango = Math.max(1, archEndY - archStartY);
+    const progreso = Math.max(0, Math.min(1, (yActual - archStartY) / rango));
+
+    archPathEl.style.strokeDashoffset = (archTotalLen * (1 - progreso)).toFixed(1);
+    if (archArrowEl) archArrowEl.classList.toggle("is-shown", progreso >= 0.96);
+  }
+
+  function construirGuiaArquitectonica() {
+    if (!archSvg || !hero) return;
+    if (window.innerWidth <= 768) {
+      archSvg.innerHTML = "";
+      archPathEl = null;
+      archArrowEl = null;
+      return;
+    }
+
+    archSvg.style.height = "0px";
+    const W = document.documentElement.clientWidth || window.innerWidth;
+    const H = document.documentElement.scrollHeight;
+    if (!W || !H) return;
+
+    archStartY = hero.offsetTop + hero.offsetHeight + 24;
+    const yCruce = pedidosEl ? pedidosEl.getBoundingClientRect().top + window.scrollY : H - 260;
+
+    let btnLeft = 140;
+    let targetY = yCruce + 150;
+    if (btnConsulta) {
+      const rBtn = btnConsulta.getBoundingClientRect();
+      btnLeft = rBtn.left + window.scrollX;
+      targetY = rBtn.top + window.scrollY + rBtn.height * 0.5;
+    }
+    archEndY = targetY;
+
+    // Coordenadas ortogonales limpias en el margen izquierdo (sin tocar nunca las tarjetas)
+    const x1 = Math.max(18, Math.min(btnLeft - 52, 42));
+    const x2 = Math.max(x1 + 14, btnLeft - 32);
+    const targetX = Math.max(x2 + 12, btnLeft - 12);
+    const r = Math.min(8, Math.max(4, (x2 - x1) * 0.4));
+
+    // Tramo 1: bajada recta por margen izq -> giro 90° suave en el espacio sobre Pedidos a medida
+    // Tramo 2: cruce horizontal a x2 -> giro 90° suave hacia abajo hasta altura exacta del botón
+    // Tramo 3: giro 90° hacia la derecha apuntando al borde izquierdo del botón "consultá tu pedido"
+    const d = [
+      `M ${x1.toFixed(1)} ${archStartY.toFixed(1)}`,
+      `L ${x1.toFixed(1)} ${(yCruce - r).toFixed(1)}`,
+      `Q ${x1.toFixed(1)} ${yCruce.toFixed(1)}, ${(x1 + r).toFixed(1)} ${yCruce.toFixed(1)}`,
+      `L ${(x2 - r).toFixed(1)} ${yCruce.toFixed(1)}`,
+      `Q ${x2.toFixed(1)} ${yCruce.toFixed(1)}, ${x2.toFixed(1)} ${(yCruce + r).toFixed(1)}`,
+      `L ${x2.toFixed(1)} ${(targetY - r).toFixed(1)}`,
+      `Q ${x2.toFixed(1)} ${targetY.toFixed(1)}, ${(x2 + r).toFixed(1)} ${targetY.toFixed(1)}`,
+      `L ${(targetX - 5).toFixed(1)} ${targetY.toFixed(1)}`,
+    ].join(" ");
+
+    // Punta de flecha triangular minimalista apuntando hacia la derecha
+    const ax = targetX;
+    const ay = targetY;
+    const arrowPoints = `${ax.toFixed(1)},${ay.toFixed(1)} ${(ax - 7).toFixed(1)},${(ay - 4).toFixed(1)} ${(ax - 7).toFixed(1)},${(ay + 4).toFixed(1)}`;
+
+    archSvg.style.height = `${H}px`;
+    archSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    archSvg.innerHTML = `
+      <path id="arch-path" class="arch-path" d="${d}" />
+      <polygon id="arch-arrow" class="arch-arrow" points="${arrowPoints}" />`;
+
+    archPathEl = $("#arch-path");
+    archArrowEl = $("#arch-arrow");
+    archTotalLen = archPathEl.getTotalLength();
+    archPathEl.style.strokeDasharray = `${archTotalLen.toFixed(1)}`;
+    archPathEl.style.strokeDashoffset = `${archTotalLen.toFixed(1)}`;
+
+    actualizarDibujoGuia();
   }
 
   if (navbar && hero) {
-    const actualizarNavbar = () => {
+    const actualizarScroll = () => {
       const visible = hero.getBoundingClientRect().bottom <= 0;
       navbar.classList.toggle("is-visible", visible);
-      if (guiaLectura) guiaLectura.classList.toggle("is-visible", visible);
+      if (archSvg) archSvg.classList.toggle("is-visible", visible);
       if (!visible && navbarLinks && menuToggle) {
         navbarLinks.classList.remove("abierto");
         menuToggle.setAttribute("aria-expanded", "false");
       }
-      actualizarGuia();
+      actualizarDibujoGuia();
     };
-    const observador = new IntersectionObserver(actualizarNavbar, { threshold: 0 });
+    const observador = new IntersectionObserver(actualizarScroll, { threshold: 0 });
     observador.observe(hero);
-    window.addEventListener("scroll", actualizarNavbar, { passive: true });
-    window.addEventListener("resize", actualizarNavbar, { passive: true });
-    window.addEventListener("load", actualizarNavbar);
-    actualizarNavbar();
+    window.addEventListener("scroll", actualizarScroll, { passive: true });
+
+    let timerResize = 0;
+    window.addEventListener("resize", () => {
+      clearTimeout(timerResize);
+      timerResize = setTimeout(() => {
+        construirGuiaArquitectonica();
+        actualizarScroll();
+      }, 100);
+    }, { passive: true });
+
+    window.addEventListener("load", () => {
+      construirGuiaArquitectonica();
+      actualizarScroll();
+    });
+    construirGuiaArquitectonica();
+    actualizarScroll();
   }
 
   if (menuToggle && navbarLinks) {
