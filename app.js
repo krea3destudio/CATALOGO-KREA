@@ -19,7 +19,6 @@
   $("#pie-contenido").innerHTML = `
     <div>
       <strong>${escapar(NEGOCIO.nombre)}</strong>
-      <small>los precios pueden variar según tamaño, escala y material.</small>
     </div>
     <div>
       <a href="${escapar(NEGOCIO.instagramUrl)}" target="_blank" rel="noopener">${escapar(NEGOCIO.instagram)}</a> ·
