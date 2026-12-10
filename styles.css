@@ -192,7 +192,7 @@ body {
 
 .titulo-seccion {
   font-size: clamp(1.9rem, 4.5vw, 2.75rem); font-weight: 700; letter-spacing: -.03em;
-  margin-top: 48px; color: var(--naranja);
+  margin-top: 28px; color: var(--naranja);
 }
 
 /* Controles */
@@ -215,14 +215,15 @@ body {
 .chip:hover { border-color: var(--naranja); color: var(--naranja); }
 .chip.activo { background: var(--naranja); border-color: var(--naranja); color: var(--crema); }
 
-.contador { color: var(--suave); font-size: .9rem; margin-bottom: 10px; }
+.contador { color: var(--suave); font-size: .9rem; margin-bottom: 14px; }
 .nota-precios {
   font-size: 0.95rem;
   color: #1A1A1A;
   opacity: 1;
-  padding: 6px 0 6px 12px;
-  border-left: 2px solid #1A1A1A;
-  margin-bottom: 20px;
+  padding: 16px 0;
+  margin-top: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   font-weight: 400;
 }
 
