@@ -186,56 +186,68 @@
     }).join("");
   }
 
-  // Recorrido continuo SVG orgánico con bucles circulares amplios y revelado progresivo al scrollear
+  // Recorrido continuo SVG orgánico con 4-5 rulos amplios que termina apuntando a "consultá tu proyecto"
   const pieEl = $("#contacto");
+  const btnConsulta = $(".btn-consulta");
   let clipRect = null;
   let inicioY = 0;
+  let limiteMaxY = 0;
 
-  function generarPathOrganico(W, yInicio, yFin) {
+  function generarPathOrganico(W, yInicio, targetX, targetY) {
     const esMobile = W <= 640;
-    const xIzq = W * (esMobile ? 0.14 : 0.08);
-    const xDer = W * (esMobile ? 0.86 : 0.92);
-    const r = esMobile ? Math.min(54, W * 0.13) : Math.min(108, W * 0.095);
-    const altoTotal = Math.max(650, yFin - yInicio);
-    const pasos = Math.max(3, Math.round(altoTotal / 700));
-    const altoPaso = altoTotal / pasos;
+    const xIzq = W * (esMobile ? 0.10 : 0.06);
+    const xDer = W * (esMobile ? 0.90 : 0.94);
+    const r = esMobile ? Math.min(56, W * 0.14) : Math.min(115, W * 0.095);
 
-    let d = `M ${(W * 0.78).toFixed(1)} ${yInicio.toFixed(1)}`;
+    // Reservamos el tramo final para curvar suavemente hacia el botón "consultá tu proyecto"
+    const tramoFinalAlto = esMobile ? 160 : 220;
+    const yAntesFinal = Math.max(yInicio + 300, targetY - tramoFinalAlto);
+    const altoCuerpo = yAntesFinal - yInicio;
+
+    // 4 o 5 rulos circulares amplios distribuidos a lo largo de toda la página
+    const numRulos = altoCuerpo > 1800 ? 5 : 4;
+    const altoPaso = altoCuerpo / numRulos;
+
+    let d = `M ${(W * 0.82).toFixed(1)} ${yInicio.toFixed(1)}`;
     let y = yInicio;
     let ladoIzq = true;
 
-    for (let i = 0; i < pasos; i++) {
+    for (let i = 0; i < numRulos; i++) {
       const yFinPaso = y + altoPaso;
       const yMed = y + altoPaso * 0.5;
-      const xDest = ladoIzq ? xIzq : xDer;
+      const isUltimo = i === numRulos - 1;
+      // El último rulo siempre sale hacia el costado derecho para curvar hacia el botón desde la derecha
+      const xDest = isUltimo ? xDer : (ladoIzq ? xIzq : xDer);
+      const dir = ladoIzq ? -1 : 1;
+      const cx = ladoIzq
+        ? W * (esMobile ? 0.30 : 0.22 + (i % 2) * 0.08)
+        : W * (esMobile ? 0.70 : 0.78 - (i % 2) * 0.08);
+      const cy = yMed;
 
-      // 2 o 3 rulos circulares amplios hacia los costados con curvas Bézier C/S fluidas
-      const hacerRulo = i === 0 || i === Math.floor(pasos / 2) || (pasos >= 5 && i === pasos - 1);
-      if (hacerRulo) {
-        const dir = ladoIzq ? -1 : 1;
-        const cx = ladoIzq ? W * (esMobile ? 0.34 : 0.24) : W * (esMobile ? 0.66 : 0.76);
-        const cy = yMed;
-        // Entrada curva amplia hacia el costado del rulo
-        d += ` C ${(cx - dir * r * 1.9).toFixed(1)} ${(y + altoPaso * 0.18).toFixed(1)}, ${(cx - dir * r * 1.2).toFixed(1)} ${(cy - r * 1.05).toFixed(1)}, ${(cx + dir * r * 0.85).toFixed(1)} ${(cy - r * 0.15).toFixed(1)}`;
-        // Bucle circular redondeado (C + S para continuidad de tangente)
-        d += ` C ${(cx + dir * r * 1.45).toFixed(1)} ${(cy + r * 0.85).toFixed(1)}, ${(cx - dir * r * 0.55).toFixed(1)} ${(cy + r * 1.35).toFixed(1)}, ${(cx - dir * r * 0.95).toFixed(1)} ${(cy + r * 0.1).toFixed(1)}`;
-        d += ` S ${(cx + dir * r * 0.75).toFixed(1)} ${(cy - r * 0.85).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
-      } else {
-        // Onda orgánica asimétrica suave
-        const xCtrl1 = ladoIzq ? W * 0.85 : W * 0.15;
-        const xCtrl2 = ladoIzq ? W * 0.08 : W * 0.92;
-        d += ` C ${xCtrl1.toFixed(1)} ${(y + altoPaso * 0.35).toFixed(1)}, ${xCtrl2.toFixed(1)} ${(y + altoPaso * 0.68).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
-      }
+      // Curva de entrada amplia y redondeada hacia el rulo
+      d += ` C ${(cx - dir * r * 2.1).toFixed(1)} ${(y + altoPaso * 0.16).toFixed(1)}, ${(cx - dir * r * 1.25).toFixed(1)} ${(cy - r * 1.1).toFixed(1)}, ${(cx + dir * r * 0.9).toFixed(1)} ${(cy - r * 0.15).toFixed(1)}`;
+      // Bucle circular fluido (C + S manteniendo continuidad de tangente)
+      d += ` C ${(cx + dir * r * 1.55).toFixed(1)} ${(cy + r * 0.9).toFixed(1)}, ${(cx - dir * r * 0.55).toFixed(1)} ${(cy + r * 1.4).toFixed(1)}, ${(cx - dir * r * 1.0).toFixed(1)} ${(cy + r * 0.08).toFixed(1)}`;
+      d += ` S ${(cx + dir * r * 0.8).toFixed(1)} ${(cy - r * 0.9).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
 
       y = yFinPaso;
       ladoIzq = !ladoIzq;
     }
+
+    // Tramo final: baja por la derecha y entra horizontalmente apuntando exacto al botón "consultá tu proyecto"
+    const ctrl1X = Math.min(W - 12, Math.max(xDer, targetX + (esMobile ? 70 : 180)));
+    const ctrl1Y = yAntesFinal + tramoFinalAlto * 0.65;
+    const ctrl2X = targetX + (esMobile ? 55 : 130);
+    const ctrl2Y = targetY;
+    d += ` C ${ctrl1X.toFixed(1)} ${ctrl1Y.toFixed(1)}, ${ctrl2X.toFixed(1)} ${ctrl2Y.toFixed(1)}, ${targetX.toFixed(1)} ${targetY.toFixed(1)}`;
+
     return d;
   }
 
   function actualizarDibujoScroll() {
     if (!clipRect) return;
-    const altoRevelado = Math.max(inicioY + 120, window.scrollY + window.innerHeight * 0.78);
+    const altoScroll = Math.max(inicioY + 120, window.scrollY + window.innerHeight * 0.78);
+    const altoRevelado = limiteMaxY ? Math.min(limiteMaxY, altoScroll) : altoScroll;
     clipRect.setAttribute("height", altoRevelado.toFixed(0));
   }
 
@@ -247,14 +259,22 @@
     if (!W || !H) return;
 
     inicioY = hero ? hero.offsetTop + hero.offsetHeight : 0;
-    const finY = pieEl ? pieEl.offsetTop : H;
+    const finFooterY = pieEl ? pieEl.offsetTop : H;
+
+    // Coordenadas exactas del botón "consultá tu proyecto" (apuntando a 18px a su derecha)
+    let targetX = W * 0.4;
+    let targetY = Math.max(inicioY + 500, finFooterY - 90);
+    if (btnConsulta) {
+      const rBtn = btnConsulta.getBoundingClientRect();
+      targetX = Math.min(W - 24, rBtn.right + window.scrollX + 18);
+      targetY = rBtn.top + window.scrollY + rBtn.height * 0.5;
+    }
+    limiteMaxY = Math.min(finFooterY - 4, targetY + 40);
 
     svgFondo.style.height = `${H}px`;
     svgFondo.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
-    const d = generarPathOrganico(W, inicioY + 18, Math.max(inicioY + 450, finY - 18));
-    const flechas = "&gt; ".repeat(420).trim();
-
+    const d = generarPathOrganico(W, inicioY + 16, targetX, targetY);
     svgFondo.innerHTML = `
       <defs>
         <path id="scroll-arrows-curve" d="${d}" fill="none" />
@@ -264,9 +284,19 @@
       </defs>
       <g clip-path="url(#scroll-arrows-clip)">
         <text class="scroll-arrows-text">
-          <textPath href="#scroll-arrows-curve" xlink:href="#scroll-arrows-curve" startOffset="0%">${flechas}</textPath>
+          <textPath id="scroll-arrows-tp" href="#scroll-arrows-curve" xlink:href="#scroll-arrows-curve" startOffset="0%"></textPath>
         </text>
       </g>`;
+
+    const curveEl = $("#scroll-arrows-curve");
+    const tpEl = $("#scroll-arrows-tp");
+    if (curveEl && tpEl) {
+      const esMobile = W <= 640;
+      const len = curveEl.getTotalLength();
+      const pasoPx = esMobile ? 19 : 31;
+      const cant = Math.max(10, Math.floor(len / pasoPx));
+      tpEl.textContent = "> ".repeat(cant).trim();
+    }
 
     clipRect = $("#scroll-arrows-clip-rect");
     actualizarDibujoScroll();
