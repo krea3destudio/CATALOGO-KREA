@@ -10,6 +10,10 @@
   function escapar(txt) {
     return String(txt).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+  function linkDmProducto(nombre) {
+    const base = NEGOCIO.igDmBase || "https://ig.me/m/krea3d.estudio";
+    return `${base}?text=${encodeURIComponent(`Hola Krea! Me interesa consultar por: ${nombre}`)}`;
+  }
 
   // Datos del negocio
   document.title = `catálogo | ${NEGOCIO.nombre}`;
@@ -21,8 +25,8 @@
       <strong>${escapar(NEGOCIO.nombre)}</strong>
     </div>
     <div>
-      <a href="${escapar(NEGOCIO.instagramUrl)}" target="_blank" rel="noopener">${escapar(NEGOCIO.instagram)}</a> ·
-      <a href="${escapar(NEGOCIO.link)}" target="_blank" rel="noopener">consultá tu proyecto</a>
+      <a href="${escapar(NEGOCIO.instagramUrl)}" target="_blank" rel="noopener noreferrer">${escapar(NEGOCIO.instagram)}</a> ·
+      <a href="${escapar(NEGOCIO.link)}" target="_blank" rel="noopener noreferrer">consultá tu pedido</a>
     </div>`;
 
   function imagenHTML(p, i) {
@@ -89,7 +93,7 @@
           </dl>
           <div class="detalle-pie">
             <span class="precio">${precioTexto(p)}</span>
-            <a class="combo-accion" href="${escapar(NEGOCIO.link)}" target="_blank" rel="noopener">consultar →</a>
+            <a class="combo-accion" href="${escapar(linkDmProducto(p.nombre))}" target="_blank" rel="noopener noreferrer">consultar →</a>
           </div>
         </div>
       </div>`;
@@ -179,7 +183,7 @@
                 <span class="combo-precio">${formatoPrecio.format(c.precio)}</span>
                 ${anterior}
               </div>
-              <a class="combo-accion" href="${escapar(NEGOCIO.link)}" target="_blank" rel="noopener">pedir combo →</a>
+              <a class="combo-accion" href="${escapar(linkDmProducto(c.nombre))}" target="_blank" rel="noopener noreferrer">pedir combo →</a>
             </div>
           </div>
         </article>`;
