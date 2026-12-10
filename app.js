@@ -113,15 +113,25 @@
   $("#modal .cerrar").addEventListener("click", () => $("#modal").close());
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").close(); });
 
-  // Barra fija: sombra al scrollear y menú hamburguesa en mobile
+  // Barra fija: aparece solo cuando el Hero sale de pantalla y menú hamburguesa en mobile
   const navbar = $("#navbar");
+  const hero = $("#inicio");
   const menuToggle = $("#menu-toggle");
   const navbarLinks = $("#navbar-links");
 
-  if (navbar) {
-    const actualizarScroll = () => navbar.classList.toggle("scrolled", window.scrollY > 10);
-    window.addEventListener("scroll", actualizarScroll, { passive: true });
-    actualizarScroll();
+  if (navbar && hero) {
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        const visible = !entrada.isIntersecting;
+        navbar.classList.toggle("is-visible", visible);
+        if (!visible && navbarLinks && menuToggle) {
+          navbarLinks.classList.remove("abierto");
+          menuToggle.setAttribute("aria-expanded", "false");
+        }
+      },
+      { threshold: 0 }
+    );
+    observador.observe(hero);
   }
 
   if (menuToggle && navbarLinks) {
