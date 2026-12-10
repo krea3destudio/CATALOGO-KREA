@@ -199,19 +199,20 @@
 
   function generarPathOrganico(W, yInicio, targetX, targetY) {
     const esMobile = W <= 640;
-    const xIzq = W * (esMobile ? 0.08 : 0.05);
-    const xDer = W * (esMobile ? 0.92 : 0.95);
-    const rBase = esMobile ? Math.min(62, W * 0.16) : Math.min(118, W * 0.095);
+    const xIzq = W * (esMobile ? 0.06 : 0.04);
+    const xDer = W * (esMobile ? 0.94 : 0.96);
+    const rBase = esMobile ? Math.min(58, W * 0.15) : Math.min(115, W * 0.09);
 
-    const tramoFinalAlto = esMobile ? 140 : 190;
+    const tramoFinalAlto = esMobile ? 120 : 190;
     const yAntesFinal = Math.max(yInicio + 260, targetY - tramoFinalAlto);
     const altoCuerpo = yAntesFinal - yInicio;
 
-    // Muchas vueltas y rulos enredados (uno cada ~380-440px)
-    const numVueltas = Math.max(6, Math.round(altoCuerpo / (esMobile ? 380 : 440)));
+    // Recorrido denso, juguetón y asimétrico con muchos rulos y espirales
+    const numVueltas = Math.max(8, Math.round(altoCuerpo / (esMobile ? 310 : 340)));
     const altoPaso = altoCuerpo / numVueltas;
+    const escalas = [1.15, 0.78, 1.05, 0.88, 1.2, 0.82];
 
-    let d = `M ${(W * 0.80).toFixed(1)} ${yInicio.toFixed(1)}`;
+    let d = `M ${(W * 0.76).toFixed(1)} ${yInicio.toFixed(1)}`;
     let y = yInicio;
     let ladoIzq = true;
 
@@ -219,31 +220,34 @@
       const yFinPaso = y + altoPaso;
       const yMed = y + altoPaso * 0.52;
       const isUltimo = i === numVueltas - 1;
-      const r = rBase * (i % 2 === 0 ? 1.05 : 0.82);
+      const r = rBase * escalas[i % escalas.length];
       const dir = ladoIzq ? -1 : 1;
 
-      // Centros alternando entre los costados y el centro para dar efecto enredado orgánico
+      const offsetAsim = ((i * 37) % 15) / 100;
       const cx = ladoIzq
-        ? W * (esMobile ? 0.28 + (i % 3) * 0.08 : 0.20 + (i % 3) * 0.10)
-        : W * (esMobile ? 0.72 - (i % 3) * 0.08 : 0.80 - (i % 3) * 0.10);
+        ? W * (esMobile ? 0.24 + offsetAsim : 0.18 + offsetAsim)
+        : W * (esMobile ? 0.76 - offsetAsim : 0.82 - offsetAsim);
       const cy = yMed;
-      const xDest = isUltimo ? xDer : (ladoIzq ? xIzq : xDer);
 
-      // Primera lazada amplia entrando al rulo
-      d += ` C ${(cx - dir * r * 2.1).toFixed(1)} ${(y + altoPaso * 0.12).toFixed(1)}, ${(cx - dir * r * 1.15).toFixed(1)} ${(cy - r * 1.15).toFixed(1)}, ${(cx + dir * r * 0.95).toFixed(1)} ${(cy - r * 0.20).toFixed(1)}`;
-      // Rulo principal enredado (vuelta completa cruzándose sobre sí misma)
-      d += ` C ${(cx + dir * r * 1.65).toFixed(1)} ${(cy + r * 0.95).toFixed(1)}, ${(cx - dir * r * 0.70).toFixed(1)} ${(cy + r * 1.45).toFixed(1)}, ${(cx - dir * r * 1.05).toFixed(1)} ${(cy + r * 0.05).toFixed(1)}`;
-      // Contravuelta orgánica que sale hacia el lado opuesto
-      d += ` S ${(cx + dir * r * 0.90).toFixed(1)} ${(cy - r * 0.95).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
+      // El último rulo sale hacia el margen izquierdo para apuntar al costado izquierdo del botón
+      const xDest = isUltimo ? Math.max(8, Math.min(xIzq, targetX - (esMobile ? 6 : 60))) : (ladoIzq ? xIzq : xDer);
+
+      // Curva de entrada fluida hacia el bucle
+      d += ` C ${(cx - dir * r * 2.05).toFixed(1)} ${(y + altoPaso * 0.14).toFixed(1)}, ${(cx - dir * r * 1.1).toFixed(1)} ${(cy - r * 1.15).toFixed(1)}, ${(cx + dir * r * 0.92).toFixed(1)} ${(cy - r * 0.18).toFixed(1)}`;
+      // Rulo circular cerrado y orgánico (como dibujado a mano)
+      d += ` C ${(cx + dir * r * 1.62).toFixed(1)} ${(cy + r * 0.95).toFixed(1)}, ${(cx - dir * r * 0.68).toFixed(1)} ${(cy + r * 1.42).toFixed(1)}, ${(cx - dir * r * 1.02).toFixed(1)} ${(cy + r * 0.06).toFixed(1)}`;
+      // Salida ondulada con continuidad de tangente (S)
+      d += ` S ${(cx + dir * r * 0.85).toFixed(1)} ${(cy - r * 0.92).toFixed(1)}, ${xDest.toFixed(1)} ${yFinPaso.toFixed(1)}`;
 
       y = yFinPaso;
       ladoIzq = !ladoIzq;
     }
 
-    // Tramo final: hace un último rulo/curva por la derecha y apunta directo al botón "consultá tu proyecto"
-    const ctrl1X = Math.min(W - 8, Math.max(xDer, targetX + (esMobile ? 75 : 170)));
-    const ctrl1Y = yAntesFinal + tramoFinalAlto * 0.72;
-    const ctrl2X = Math.min(W - 10, targetX + (esMobile ? 55 : 120));
+    // Tramo final: baja por el costado izquierdo y curva hacia la derecha apuntando al costado izquierdo de "consultá tu pedido"
+    const xEntrada = Math.max(4, targetX - (esMobile ? 10 : 110));
+    const ctrl1X = Math.max(4, xEntrada - (esMobile ? 2 : 18));
+    const ctrl1Y = targetY - tramoFinalAlto * 0.22;
+    const ctrl2X = Math.max(4, targetX - (esMobile ? 6 : 55));
     const ctrl2Y = targetY;
     d += ` C ${ctrl1X.toFixed(1)} ${ctrl1Y.toFixed(1)}, ${ctrl2X.toFixed(1)} ${ctrl2Y.toFixed(1)}, ${targetX.toFixed(1)} ${targetY.toFixed(1)}`;
 
@@ -254,8 +258,6 @@
     if (!clipRect) return;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const pctScroll = Math.min(1, window.scrollY / maxScroll);
-    // A medida que nos acercamos al final de la página, revelamos hasta el 100% del viewport
-    // para que en mobile y desktop siempre llegue completo hasta el botón "consultá tu proyecto"
     const factorViewport = 0.78 + pctScroll * 0.25;
     const altoScroll = Math.max(inicioY + 120, window.scrollY + window.innerHeight * factorViewport);
     const altoRevelado = limiteMaxY ? Math.min(limiteMaxY, altoScroll) : altoScroll;
@@ -272,12 +274,13 @@
     inicioY = hero ? hero.offsetTop + hero.offsetHeight : 0;
     const finFooterY = pieEl ? pieEl.offsetTop : H;
 
-    // Coordenadas exactas del botón "consultá tu proyecto" (apuntando a 16px a su derecha)
-    let targetX = W * 0.4;
+    // Coordenadas exactas del costado izquierdo del botón "consultá tu pedido"
+    let targetX = Math.max(12, W * 0.1);
     let targetY = Math.max(inicioY + 500, finFooterY - 90);
     if (btnConsulta) {
       const rBtn = btnConsulta.getBoundingClientRect();
-      targetX = Math.min(W - 18, rBtn.right + window.scrollX + 16);
+      const margen = W <= 640 ? 8 : 14;
+      targetX = Math.max(6, rBtn.left + window.scrollX - margen);
       targetY = rBtn.top + window.scrollY + rBtn.height * 0.5;
     }
     limiteMaxY = Math.min(finFooterY - 4, targetY + 45);
@@ -304,11 +307,10 @@
     if (curveEl && tpEl) {
       const esMobile = W <= 640;
       const len = curveEl.getTotalLength();
-      // Paso generoso: SVG recorta automáticamente cualquier excedente al final del path,
-      // garantizando que las flechas lleguen siempre hasta el último píxel frente al botón
-      const pasoPx = esMobile ? 13 : 22;
-      const cant = Math.max(20, Math.ceil(len / pasoPx));
-      tpEl.textContent = "> ".repeat(cant).trim();
+      // Secuencia continua y tupida sin espacios (>>>>>>>) para un trazo fino tipo dibujo a mano
+      const pasoPx = esMobile ? 5.5 : 7.5;
+      const cant = Math.max(40, Math.ceil(len / pasoPx));
+      tpEl.textContent = ">".repeat(cant);
     }
 
     clipRect = $("#scroll-arrows-clip-rect");
