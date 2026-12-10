@@ -26,7 +26,7 @@
     </div>
     <div>
       <a href="${escapar(NEGOCIO.instagramUrl)}" target="_blank" rel="noopener noreferrer">${escapar(NEGOCIO.instagram)}</a> ·
-      <a href="${escapar(NEGOCIO.link)}" target="_blank" rel="noopener noreferrer">consultá tu pedido</a>
+      <a href="${escapar(NEGOCIO.link)}">consultá tu pedido</a>
     </div>`;
 
   function imagenHTML(p, i) {
@@ -365,9 +365,23 @@
     copiarAlPortapapeles(textoCopiar);
     mostrarToast("✓ Mensaje copiado. Pegalo en el chat de Instagram.");
 
+    const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     setTimeout(() => {
-      const nuevaVentana = window.open(urlDestino, "_blank", "noopener,noreferrer");
-      if (!nuevaVentana) window.location.href = urlDestino;
+      if (esMovil) {
+        const fallback = setTimeout(() => {
+          if (!document.hidden) window.location.href = urlDestino;
+        }, 1200);
+        const cancelarFallback = () => {
+          if (document.hidden) {
+            clearTimeout(fallback);
+            document.removeEventListener("visibilitychange", cancelarFallback);
+          }
+        };
+        document.addEventListener("visibilitychange", cancelarFallback);
+        window.location.href = "instagram://user?username=krea3d.estudio";
+      } else {
+        window.open(urlDestino, "_blank", "noopener,noreferrer");
+      }
     }, 350);
   });
 
