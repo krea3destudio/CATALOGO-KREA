@@ -1,0 +1,119 @@
+(() => {
+  const $ = (sel) => document.querySelector(sel);
+  const formatoPrecio = new Intl.NumberFormat("es-AR", {
+    style: "currency", currency: NEGOCIO.moneda, maximumFractionDigits: 0,
+  });
+  const precioTexto = (p) => (p.precio > 0 ? formatoPrecio.format(p.precio) : "consultar");
+
+  const estado = { categoria: "todos", busqueda: "", orden: "destacados" };
+
+  function escapar(txt) {
+    return String(txt).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // Datos del negocio
+  document.title = `catálogo | ${NEGOCIO.nombre}`;
+  $("#marca").textContent = NEGOCIO.nombre;
+  $("#slogan").textContent = NEGOCIO.slogan;
+  $("#subtitulo").textContent = NEGOCIO.subtitulo;
+  $("#pie-contenido").innerHTML = `
+    <div>
+      <strong>${escapar(NEGOCIO.nombre)}</strong>
+      <small>los precios pueden variar según tamaño, escala y material.</small>
+    </div>
+    <div>
+      <a href="${escapar(NEGOCIO.instagramUrl)}" target="_blank" rel="noopener">${escapar(NEGOCIO.instagram)}</a> ·
+      <a href="${escapar(NEGOCIO.link)}" target="_blank" rel="noopener">consultá tu proyecto</a>
+    </div>`;
+
+  function imagenHTML(p, i) {
+    const alt = i % 2 === 1 ? " alt" : "";
+    const contenido = p.imagen
+      ? `<img src="${escapar(p.imagen)}" alt="${escapar(p.nombre)}" loading="lazy">`
+      : `<span class="firma">krea3d</span><span class="texto-placeholder">${escapar(p.nombre.toLowerCase())}</span>`;
+    return `<div class="imagen${alt}">${contenido}${p.destacado ? '<span class="etiqueta">destacado</span>' : ""}</div>`;
+  }
+
+  function renderCategorias() {
+    const nombres = ["todos", ...CATEGORIAS];
+    $("#categorias").innerHTML = nombres.map((c) => {
+      const cant = c === "todos" ? PRODUCTOS.length : PRODUCTOS.filter((p) => p.categoria === c).length;
+      return `<button class="chip ${c === estado.categoria ? "activo" : ""}" data-cat="${escapar(c)}">${escapar(c)} (${cant})</button>`;
+    }).join("");
+  }
+
+  function filtrar() {
+    const q = estado.busqueda.trim().toLowerCase();
+    const lista = PRODUCTOS.filter((p) =>
+      (estado.categoria === "todos" || p.categoria === estado.categoria) &&
+      (!q || [p.nombre, p.descripcion, p.material, p.categoria].join(" ").toLowerCase().includes(q))
+    );
+    const precioOrden = (p) => (p.precio > 0 ? p.precio : Infinity); // "consultar" al final
+    const ordenes = {
+      "destacados": (a, b) => (b.destacado === true) - (a.destacado === true),
+      "precio-asc": (a, b) => precioOrden(a) - precioOrden(b),
+      "precio-desc": (a, b) => (b.precio || 0) - (a.precio || 0),
+      "nombre": (a, b) => a.nombre.localeCompare(b.nombre, "es"),
+    };
+    return lista.sort(ordenes[estado.orden]);
+  }
+
+  function renderProductos() {
+    const lista = filtrar();
+    $("#contador").textContent = `${lista.length} producto${lista.length === 1 ? "" : "s"}`;
+    $("#vacio").hidden = lista.length > 0;
+    $("#grilla").innerHTML = lista.map((p, i) => `
+      <article class="producto" data-id="${PRODUCTOS.indexOf(p)}" data-pos="${i}" tabindex="0">
+        ${imagenHTML(p, i)}
+        <div class="info">
+          <span class="cat">${escapar(p.categoria)}</span>
+          <h3>${escapar(p.nombre)}</h3>
+          <span class="material">${escapar(p.material)}</span>
+          <span class="precio">${precioTexto(p)}</span>
+        </div>
+      </article>`).join("");
+  }
+
+  function abrirModal(id, pos) {
+    const p = PRODUCTOS[id];
+    $("#modal-contenido").innerHTML = `
+      <div class="modal-cuerpo">
+        ${imagenHTML(p, Number(pos))}
+        <div class="detalle">
+          <span class="cat">${escapar(p.categoria)}</span>
+          <h2>${escapar(p.nombre)}</h2>
+          <p>${escapar(p.descripcion)}</p>
+          <dl>
+            <dt>material</dt><dd>${escapar(p.material)}</dd>
+            <dt>medidas</dt><dd>${escapar(p.medidas)}</dd>
+          </dl>
+          <span class="precio">${precioTexto(p)}</span>
+        </div>
+      </div>`;
+    $("#modal").showModal();
+  }
+
+  // Eventos
+  $("#categorias").addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    estado.categoria = btn.dataset.cat;
+    renderCategorias();
+    renderProductos();
+  });
+  $("#buscador").addEventListener("input", (e) => { estado.busqueda = e.target.value; renderProductos(); });
+  $("#orden").addEventListener("change", (e) => { estado.orden = e.target.value; renderProductos(); });
+  $("#grilla").addEventListener("click", (e) => {
+    const card = e.target.closest(".producto");
+    if (card) abrirModal(card.dataset.id, card.dataset.pos);
+  });
+  $("#grilla").addEventListener("keydown", (e) => {
+    const card = e.target.closest(".producto");
+    if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirModal(card.dataset.id, card.dataset.pos); }
+  });
+  $("#modal .cerrar").addEventListener("click", () => $("#modal").close());
+  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").close(); });
+
+  renderCategorias();
+  renderProductos();
+})();

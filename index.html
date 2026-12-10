@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>catálogo | krea3d.estudio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="contenedor">
+      <span class="marca" id="marca"></span>
+      <h1 id="slogan"></h1>
+      <p id="subtitulo"></p>
+      <span class="flechas" aria-hidden="true">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</span>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <h2 class="titulo-seccion">catálogo</h2>
+
+    <section class="controles">
+      <input id="buscador" type="search" placeholder="buscar productos..." aria-label="Buscar" />
+      <select id="orden" aria-label="Ordenar">
+        <option value="destacados">destacados primero</option>
+        <option value="precio-asc">precio: menor a mayor</option>
+        <option value="precio-desc">precio: mayor a menor</option>
+        <option value="nombre">nombre (a-z)</option>
+      </select>
+    </section>
+
+    <nav id="categorias" class="categorias" aria-label="Categorías"></nav>
+
+    <p id="contador" class="contador"></p>
+    <section id="grilla" class="grilla"></section>
+    <p id="vacio" class="vacio" hidden>no encontramos productos con esos filtros.</p>
+  </main>
+
+  <dialog id="modal">
+    <button class="cerrar" aria-label="Cerrar">✕</button>
+    <div id="modal-contenido"></div>
+  </dialog>
+
+  <footer class="pie">
+    <div class="contenedor" id="pie-contenido"></div>
+  </footer>
+
+  <script src="productos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
