@@ -107,16 +107,24 @@ main.contenedor {
   margin: 48px 0;
   user-select: none;
 }
+.krea-marquee-hero {
+  border-top: 0;
+  margin: 0 0 36px 0;
+}
 @media (max-width: 720px) {
   .krea-marquee { margin: 32px 0; }
+  .krea-marquee-hero { margin: 0 0 28px 0; }
 }
 .krea-marquee-track {
   display: inline-flex;
   width: max-content;
-  animation: marqueeScroll 30s linear infinite;
+  animation: marqueeLeft 30s linear infinite;
 }
-.krea-marquee.reverso .krea-marquee-track {
-  animation-direction: reverse;
+.krea-marquee.derecha .krea-marquee-track {
+  animation-name: marqueeRight;
+}
+.krea-marquee.izquierda .krea-marquee-track {
+  animation-name: marqueeLeft;
 }
 .krea-marquee-item {
   font-family: 'KreaHelvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -127,7 +135,11 @@ main.contenedor {
   opacity: 0.75;
   padding-right: 16px;
 }
-@keyframes marqueeScroll {
+@keyframes marqueeRight {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@keyframes marqueeLeft {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
@@ -313,6 +325,7 @@ main.contenedor {
   font-size: clamp(1.9rem, 4.5vw, 2.75rem); font-weight: 700; letter-spacing: -.03em;
   margin-top: 48px; color: var(--naranja);
 }
+#catalogo.titulo-seccion { margin-top: 0; }
 
 /* Especial Fiestas (cápsula estacional) */
 .fiestas-seccion {
