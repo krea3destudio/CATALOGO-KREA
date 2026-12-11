@@ -21,7 +21,8 @@
   $("#slogan").textContent = NEGOCIO.slogan;
   $("#subtitulo").textContent = NEGOCIO.subtitulo;
   $("#pie-contenido").innerHTML = `
-    <div>
+    <div class="pie-marca">
+      <img src="img/logo-krea-navidad.png" alt="${escapar(NEGOCIO.nombre)}" class="pie-logo" />
       <strong>${escapar(NEGOCIO.nombre)}</strong>
     </div>
     <div>
