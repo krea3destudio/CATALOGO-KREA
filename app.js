@@ -173,7 +173,8 @@
 
   function iniciarReveladoCapas() {
     // Títulos y notas de sección (excepto pedidos a medida que lleva su propio stagger de 3 pasos)
-    document.querySelectorAll("main > .titulo-seccion, main > .nota-precios, #especial-fiestas .titulo-seccion, #especial-fiestas .nota-precios, #combos .titulo-seccion, #combos .nota-precios").forEach((el) => {
+    document.querySelectorAll(".titulo-seccion, .nota-precios").forEach((el) => {
+      if (el.closest("#pedidos-a-medida")) return;
       registrarCapa(el, 0);
     });
 

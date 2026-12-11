@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>catálogo | krea3d.estudio</title>
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=32" />
 </head>
 <body>
   <nav id="navbar" class="navbar" aria-label="Navegación principal">
@@ -39,8 +39,9 @@
     </div>
   </header>
 
-  <main class="contenedor">
-    <section id="especial-fiestas" class="fiestas-seccion">
+  <main>
+    <div class="contenedor">
+      <section id="especial-fiestas" class="fiestas-seccion">
       <h2 class="titulo-seccion">especial fiestas</h2>
       <p class="nota-precios"><span class="nota-marcador">*</span> objetos de diseño, adornos geométricos y regalos impresos en 3D — edición limitada.</p>
       <div class="grilla-fiestas">
@@ -128,7 +129,16 @@
     <p id="contador" class="contador"></p>
     <section id="grilla" class="grilla"></section>
     <p id="vacio" class="vacio" hidden>no encontramos productos con esos filtros.</p>
+    </div>
 
+    <div class="krea-marquee" aria-hidden="true">
+      <div class="krea-marquee-track">
+        <span class="krea-marquee-item">IMPRESIÓN 3D &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PROTOTIPADO &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; DISEÑO A MEDIDA &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PEDIDOS PERSONALIZADOS &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; IMPRESIÓN 3D &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PROTOTIPADO &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; DISEÑO A MEDIDA &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PEDIDOS PERSONALIZADOS &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp;</span>
+        <span class="krea-marquee-item">IMPRESIÓN 3D &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PROTOTIPADO &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; DISEÑO A MEDIDA &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PEDIDOS PERSONALIZADOS &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; IMPRESIÓN 3D &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PROTOTIPADO &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; DISEÑO A MEDIDA &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PEDIDOS PERSONALIZADOS &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp;</span>
+      </div>
+    </div>
+
+    <div class="contenedor">
     <section id="combos" class="combos-seccion">
       <h2 class="titulo-seccion">combos &amp; promos</h2>
       <p class="nota-precios"><span class="nota-marcador">*</span> sets pensados para estudio, escritorio y maquetación.</p>
@@ -209,12 +219,22 @@
         </article>
       </div>
     </section>
+    </div>
 
+    <div class="krea-marquee reverso" aria-hidden="true">
+      <div class="krea-marquee-track">
+        <span class="krea-marquee-item">IMPRESIÓN 3D &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PROTOTIPADO &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; DISEÑO A MEDIDA &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PEDIDOS PERSONALIZADOS &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; IMPRESIÓN 3D &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PROTOTIPADO &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; DISEÑO A MEDIDA &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PEDIDOS PERSONALIZADOS &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp;</span>
+        <span class="krea-marquee-item">IMPRESIÓN 3D &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PROTOTIPADO &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; DISEÑO A MEDIDA &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PEDIDOS PERSONALIZADOS &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; IMPRESIÓN 3D &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PROTOTIPADO &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; DISEÑO A MEDIDA &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp; PEDIDOS PERSONALIZADOS &nbsp;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&nbsp;</span>
+      </div>
+    </div>
+
+    <div class="contenedor">
     <section id="pedidos-a-medida" class="pedidos-medida">
       <h2 class="titulo-seccion">pedidos a medida</h2>
       <p>hacemos maquetas arquitectónicas, prototipos y piezas personalizadas a partir de tu diseño, plano o archivo 3D.</p>
       <a class="btn-consulta" href="https://ig.me/m/krea3d.estudio?text=Hola!%20Quiero%20consultar%20por%20un%20presupuesto%20para%20un%20proyecto%20o%20impresi%C3%B3n%203D">consultá tu pedido</a>
     </section>
+    </div>
   </main>
 
   <dialog id="modal">
@@ -228,7 +248,7 @@
 
   <div id="toast-dm" class="toast-dm" role="status" aria-live="polite"></div>
 
-  <script src="productos.js?v=31"></script>
-  <script src="app.js?v=31"></script>
+  <script src="productos.js?v=32"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>
