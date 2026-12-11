@@ -485,9 +485,21 @@
       const scene = new THREE.Scene();
       const wInit = visorEl.clientWidth || 400;
       const hInit = visorEl.clientHeight || 300;
+      const pivot = new THREE.Vector3(0, 0.65, 0);
+      const baseCamDir = new THREE.Vector3(3.2, 1.9, 3.8).normalize();
+      const DIST_INICIAL = 5.1;
+      let camDist = DIST_INICIAL;
+      let targetCamDist = DIST_INICIAL;
+
       const camera = new THREE.PerspectiveCamera(36, wInit / hInit, 0.1, 100);
-      camera.position.set(3.2, 2.35, 3.8);
-      camera.lookAt(0, 0.45, 0);
+      camera.position.copy(pivot).addScaledVector(baseCamDir, camDist);
+      camera.lookAt(pivot);
+      camera.updateMatrixWorld();
+
+      // Ejes de pantalla para rotación trackball libre (sin gimbal lock ni inversión al quedar boca abajo)
+      const camRight = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+      const camUp = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+      const axisWorldY = new THREE.Vector3(0, 1, 0);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -497,7 +509,7 @@
       visorEl.appendChild(renderer.domElement);
 
       // Iluminación limpia de estudio arquitectónico
-      scene.add(new THREE.AmbientLight(0xffffff, 0.68));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
       const keyLight = new THREE.DirectionalLight(0xfff7ee, 0.95);
       keyLight.position.set(4, 6.5, 4.5);
       keyLight.castShadow = true;
@@ -505,17 +517,17 @@
       keyLight.shadow.mapSize.height = 512;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0xeef2ff, 0.35);
-      rimLight.position.set(-4, 3, -3.5);
+      const rimLight = new THREE.DirectionalLight(0xeef2ff, 0.4);
+      rimLight.position.set(-4, -2, -3.5);
       scene.add(rimLight);
 
-      // Sombra suave sobre la base del visor
+      // Sombra suave debajo del área de rotación libre
       const suelo = new THREE.Mesh(
-        new THREE.PlaneGeometry(10, 10),
-        new THREE.ShadowMaterial({ opacity: 0.12 })
+        new THREE.PlaneGeometry(12, 12),
+        new THREE.ShadowMaterial({ opacity: 0.1 })
       );
       suelo.rotation.x = -Math.PI / 2;
-      suelo.position.y = -0.02;
+      suelo.position.y = -0.55;
       suelo.receiveShadow = true;
       scene.add(suelo);
 
@@ -528,6 +540,8 @@
       });
 
       const grupo = new THREE.Group();
+      grupo.position.copy(pivot);
+
       const modeloDemo = new THREE.Group();
       const bloques = [
         { w: 2.1, h: 0.14, d: 1.65, x: 0, y: 0.07, z: 0 },        // Basamento
@@ -539,9 +553,10 @@
         { w: 0.42, h: 0.24, d: 0.42, x: 0.52, y: 0.26, z: 0.44 },  // Volumen acceso
       ];
 
+      // Centramos verticalmente el modelo demo en el origen de grupo para que gire en el lugar 360°
       bloques.forEach((b) => {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), matPieza);
-        mesh.position.set(b.x, b.y, b.z);
+        mesh.position.set(b.x, b.y - 0.65, b.z);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         modeloDemo.add(mesh);
@@ -549,7 +564,11 @@
       grupo.add(modeloDemo);
       scene.add(grupo);
 
+      const initialQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.08, 0.55, 0));
+      grupo.quaternion.copy(initialQuat);
+
       let meshStlActual = null;
+      let centrando = false;
 
       cargarModeloStl = (arrayBuffer) => {
         const geometry = parseSTL(arrayBuffer);
@@ -569,8 +588,7 @@
 
         meshStlActual = new THREE.Mesh(geometry, matPieza);
         meshStlActual.scale.setScalar(escalaBase);
-        // Apoya la base del STL sobre y = 0 para mantener las sombras limpias
-        meshStlActual.position.y = (size.y * escalaBase) * 0.5;
+        meshStlActual.position.set(0, 0, 0);
         meshStlActual.castShadow = true;
         meshStlActual.receiveShadow = true;
         grupo.add(meshStlActual);
@@ -585,33 +603,85 @@
         modeloDemo.visible = true;
       };
 
-      // Interacción táctil y mouse con pointer events (sin bloquear scroll vertical en celular)
-      let arrastrando = false;
-      let prevX = 0;
-      let prevY = 0;
-      let rotY = 0.55;
-      let rotX = 0.08;
+      // Trackball libre 360° con Cuaterniones + inercia suave + zoom (rueda y pinch con 2 dedos)
+      const punteros = new Map();
+      let velX = 0;
+      let velY = 0;
+      let prevPinchDist = 0;
+      const qDeltaY = new THREE.Quaternion();
+      const qDeltaX = new THREE.Quaternion();
+      const qAuto = new THREE.Quaternion();
+
+      function aplicarRotacionTrackball(rx, ry) {
+        qDeltaY.setFromAxisAngle(camUp, rx);
+        qDeltaX.setFromAxisAngle(camRight, ry);
+        grupo.quaternion.premultiply(qDeltaY).premultiply(qDeltaX).normalize();
+      }
+
+      function distanciaPinch() {
+        const pts = Array.from(punteros.values());
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
 
       visorEl.addEventListener("pointerdown", (e) => {
-        arrastrando = true;
-        prevX = e.clientX;
-        prevY = e.clientY;
+        centrando = false;
+        punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (visorEl.setPointerCapture) {
           try { visorEl.setPointerCapture(e.pointerId); } catch (_) {}
         }
+        if (punteros.size === 2) {
+          prevPinchDist = distanciaPinch();
+          velX = 0;
+          velY = 0;
+        }
       });
+
       visorEl.addEventListener("pointermove", (e) => {
-        if (!arrastrando) return;
-        const dx = e.clientX - prevX;
-        const dy = e.clientY - prevY;
-        prevX = e.clientX;
-        prevY = e.clientY;
-        rotY += dx * 0.011;
-        rotX = Math.max(-0.45, Math.min(0.55, rotX + dy * 0.008));
+        if (!punteros.has(e.pointerId)) return;
+        const prev = punteros.get(e.pointerId);
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (punteros.size === 1) {
+          velX = dx * 0.009;
+          velY = dy * 0.009;
+          aplicarRotacionTrackball(velX, velY);
+        } else if (punteros.size === 2) {
+          const dist = distanciaPinch();
+          if (prevPinchDist > 0) {
+            const delta = prevPinchDist - dist;
+            targetCamDist = Math.max(2.3, Math.min(9.0, targetCamDist + delta * 0.015));
+          }
+          prevPinchDist = dist;
+        }
       });
-      const soltar = () => { arrastrando = false; };
-      visorEl.addEventListener("pointerup", soltar);
-      visorEl.addEventListener("pointercancel", soltar);
+
+      const soltarPuntero = (e) => {
+        punteros.delete(e.pointerId);
+        if (punteros.size < 2) prevPinchDist = 0;
+      };
+      visorEl.addEventListener("pointerup", soltarPuntero);
+      visorEl.addEventListener("pointercancel", soltarPuntero);
+
+      // Zoom con ruedita del mouse en PC (solo sobre el canvas)
+      visorEl.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        centrando = false;
+        targetCamDist = Math.max(2.3, Math.min(9.0, targetCamDist + e.deltaY * 0.0035));
+      }, { passive: false });
+
+      // Botón "centrar" para restaurar ángulo y zoom inicial
+      const btnCentrar = $("#visor-centrar");
+      if (btnCentrar) {
+        btnCentrar.addEventListener("click", (e) => {
+          e.stopPropagation();
+          velX = 0;
+          velY = 0;
+          targetCamDist = DIST_INICIAL;
+          centrando = true;
+        });
+      }
 
       // Adaptación responsiva del canvas
       const redimensionar = () => {
@@ -628,13 +698,34 @@
         window.addEventListener("resize", redimensionar, { passive: true });
       }
 
-      // Bucle de render suave (auto-rotación + interpolación de color, acabado y escala)
+      // Bucle de render suave (inercia trackball + auto-rotación sin resetear ángulo + zoom + materiales)
       let curScale = 1;
       function animar() {
         requestAnimationFrame(animar);
-        if (!arrastrando) rotY += 0.0045;
-        grupo.rotation.y += (rotY - grupo.rotation.y) * 0.14;
-        grupo.rotation.x += (rotX - grupo.rotation.x) * 0.14;
+
+        if (centrando) {
+          grupo.quaternion.slerp(initialQuat, 0.14);
+          if (grupo.quaternion.angleTo(initialQuat) < 0.01) {
+            grupo.quaternion.copy(initialQuat);
+            centrando = false;
+          }
+        } else if (punteros.size === 0) {
+          if (Math.abs(velX) + Math.abs(velY) > 0.00025) {
+            aplicarRotacionTrackball(velX, velY);
+            velX *= 0.92;
+            velY *= 0.92;
+          } else {
+            velX = 0;
+            velY = 0;
+            // Retoma una rotación automática muy suave desde el ángulo actual (sin resetearlo nunca)
+            qAuto.setFromAxisAngle(axisWorldY, 0.0032);
+            grupo.quaternion.premultiply(qAuto).normalize();
+          }
+        }
+
+        camDist += (targetCamDist - camDist) * 0.14;
+        camera.position.copy(pivot).addScaledVector(baseCamDir, camDist);
+        camera.lookAt(pivot);
 
         curScale += (targetScale - curScale) * 0.12;
         grupo.scale.setScalar(curScale);

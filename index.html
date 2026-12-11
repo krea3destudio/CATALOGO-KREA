@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>catálogo | krea3d.estudio</title>
   <link rel="icon" type="image/png" href="img/logo-krea-navidad.png" />
-  <link rel="stylesheet" href="styles.css?v=42" />
+  <link rel="stylesheet" href="styles.css?v=43" />
 </head>
 <body class="intro-bloqueo">
   <div id="krea-intro" class="krea-intro" aria-hidden="true">
@@ -269,7 +269,11 @@
         <div class="visor-columna">
           <div id="visor-3d-wrap" class="visor-3d-wrap">
             <div id="visor-3d" class="visor-3d" aria-label="Visor 3D interactivo de pieza arquitectónica"></div>
-            <span class="visor-leyenda">arrastrá para girar 360°</span>
+            <button type="button" id="visor-centrar" class="visor-centrar" title="Centrar vista">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>centrar</span>
+            </button>
+            <span class="visor-leyenda">arrastrá para girar 360° · zoom</span>
           </div>
 
           <div id="stl-dropzone" class="stl-dropzone" role="button" tabindex="0" aria-label="Subir archivo STL para previsualizar en 3D">
@@ -367,7 +371,7 @@
   <div id="toast-dm" class="toast-dm" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="productos.js?v=42"></script>
-  <script src="app.js?v=42"></script>
+  <script src="productos.js?v=43"></script>
+  <script src="app.js?v=43"></script>
 </body>
 </html>
