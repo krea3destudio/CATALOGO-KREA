@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>catálogo | krea3d.estudio</title>
   <link rel="icon" type="image/png" href="img/logo-krea-navidad.png" />
-  <link rel="stylesheet" href="styles.css?v=38" />
+  <link rel="stylesheet" href="styles.css?v=39" />
 </head>
 <body class="intro-bloqueo">
   <div id="krea-intro" class="krea-intro" aria-hidden="true">
@@ -263,7 +263,46 @@
     <section id="pedidos-a-medida" class="pedidos-medida">
       <h2 class="titulo-seccion">pedidos a medida</h2>
       <p>hacemos maquetas arquitectónicas, prototipos y piezas personalizadas a partir de tu diseño, plano o archivo 3D.</p>
-      <a class="btn-consulta" href="https://ig.me/m/krea3d.estudio?text=Hola!%20Quiero%20consultar%20por%20un%20presupuesto%20para%20un%20proyecto%20o%20impresi%C3%B3n%203D">consultá tu pedido</a>
+
+      <div class="configurador-grid">
+        <div class="visor-3d-wrap">
+          <div id="visor-3d" class="visor-3d" aria-label="Visor 3D interactivo de pieza arquitectónica"></div>
+          <span class="visor-leyenda">arrastrá para girar 360°</span>
+        </div>
+
+        <div class="configurador-controles">
+          <div class="config-grupo">
+            <span class="config-label">material</span>
+            <div class="config-opciones" id="cfg-material">
+              <button type="button" class="cfg-pill activo" data-val="PLA">PLA</button>
+              <button type="button" class="cfg-pill" data-val="PETG">PETG</button>
+              <button type="button" class="cfg-pill" data-val="Resina">Resina</button>
+            </div>
+          </div>
+
+          <div class="config-grupo">
+            <span class="config-label">color de filamento · <strong id="cfg-color-nombre">Terracota</strong></span>
+            <div class="config-colores" id="cfg-color">
+              <button type="button" class="cfg-swatch activo" data-val="Terracota" data-hex="#D8522E" aria-label="Terracota" title="Terracota"><span style="background:#D8522E"></span></button>
+              <button type="button" class="cfg-swatch" data-val="Negro Mate" data-hex="#1A1A1A" aria-label="Negro Mate" title="Negro Mate"><span style="background:#1A1A1A"></span></button>
+              <button type="button" class="cfg-swatch" data-val="Crema / Hueso" data-hex="#E8E2D5" aria-label="Crema / Hueso" title="Crema / Hueso"><span style="background:#E8E2D5"></span></button>
+              <button type="button" class="cfg-swatch" data-val="Gris Hormigón" data-hex="#8C8C88" aria-label="Gris Hormigón" title="Gris Hormigón"><span style="background:#8C8C88"></span></button>
+              <button type="button" class="cfg-swatch" data-val="Blanco Puro" data-hex="#F7F7F5" aria-label="Blanco Puro" title="Blanco Puro"><span style="background:#F7F7F5"></span></button>
+            </div>
+          </div>
+
+          <div class="config-grupo">
+            <span class="config-label">tamaño estimado</span>
+            <div class="config-opciones" id="cfg-tamano">
+              <button type="button" class="cfg-pill" data-val="Chico (< 10 cm)" data-scale="0.78">Chico (&lt; 10 cm)</button>
+              <button type="button" class="cfg-pill activo" data-val="Mediano (10–20 cm)" data-scale="1">Mediano (10–20 cm)</button>
+              <button type="button" class="cfg-pill" data-val="Grande (> 20 cm)" data-scale="1.22">Grande (&gt; 20 cm)</button>
+            </div>
+          </div>
+
+          <a id="btn-pedido-medida" class="btn-consulta" href="https://ig.me/m/krea3d.estudio?text=Hola!%20Quiero%20consultar%20por%20un%20presupuesto%20para%20una%20impresi%C3%B3n%203D%20a%20medida%20%E2%80%94%20Material%3A%20PLA%2C%20Color%3A%20Terracota%2C%20Tama%C3%B1o%3A%20Mediano%20(10%E2%80%9320%20cm).">consultá tu pedido</a>
+        </div>
+      </div>
     </section>
     </div>
   </main>
@@ -279,7 +318,8 @@
 
   <div id="toast-dm" class="toast-dm" role="status" aria-live="polite"></div>
 
-  <script src="productos.js?v=38"></script>
-  <script src="app.js?v=38"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="productos.js?v=39"></script>
+  <script src="app.js?v=39"></script>
 </body>
 </html>

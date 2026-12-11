@@ -737,7 +737,7 @@ main.contenedor {
 }
 .combo-accion:hover { color: var(--naranja); }
 
-/* Pedidos a medida */
+/* Pedidos a medida + Mini Configurador 3D */
 .pedidos-medida {
   padding: 0 0 72px;
 }
@@ -746,7 +746,117 @@ main.contenedor {
   max-width: 60ch;
   color: var(--suave);
   font-size: 1.02rem;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
+}
+.configurador-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.visor-3d-wrap {
+  position: relative;
+  background: #ECE6DB;
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  border-radius: 8px;
+  height: 310px;
+  overflow: hidden;
+}
+.visor-3d {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.visor-3d:active { cursor: grabbing; }
+.visor-leyenda {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(17, 17, 17, 0.55);
+  pointer-events: none;
+  user-select: none;
+}
+.configurador-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.config-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.config-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--suave);
+}
+.config-label strong { color: #111111; text-transform: none; letter-spacing: 0; }
+.config-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cfg-pill {
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  background: transparent;
+  color: #111111;
+  border: 1.5px solid #111111;
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.cfg-pill:hover { border-color: #D8522E; color: #D8522E; }
+.cfg-pill.activo {
+  background: #111111;
+  border-color: #111111;
+  color: #F4EFE6;
+}
+.config-colores {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cfg-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  padding: 3px;
+  background: transparent;
+  border: 1.5px solid rgba(17, 17, 17, 0.22);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.cfg-swatch span {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+.cfg-swatch:hover { transform: scale(1.08); }
+.cfg-swatch.activo {
+  border-color: #D8522E;
+  box-shadow: 0 0 0 2px rgba(216, 82, 46, 0.22);
+}
+@media (max-width: 768px) {
+  .configurador-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .visor-3d-wrap { height: 240px; }
 }
 .btn-consulta,
 .btn-consulta:visited {

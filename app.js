@@ -189,10 +189,10 @@
       registrarCapa(card, (i % 3) * 70);
     });
 
-    // Remate escalonado en 3 pasos para "pedidos a medida" (0ms, 90ms, 180ms)
+    // Remate escalonado para "pedidos a medida" (0ms, 90ms, 180ms)
     registrarCapa($("#pedidos-a-medida .titulo-seccion"), 0);
     registrarCapa($("#pedidos-a-medida p"), 90);
-    registrarCapa($("#pedidos-a-medida .btn-consulta"), 180);
+    registrarCapa($(".configurador-grid"), 180);
 
     observarProductos();
   }
@@ -370,7 +370,220 @@
     setTimeout(dispararSalida, 1400);
   }
 
+  // Mini Configurador 3D interactivo (Three.js + enlace dinámico a Instagram DM)
+  function iniciarConfigurador3D() {
+    const visorEl = $("#visor-3d");
+    const btnPedido = $("#btn-pedido-medida");
+    const colorNombreEl = $("#cfg-color-nombre");
+    if (!visorEl) return;
+
+    const cfg = {
+      material: "PLA",
+      color: "Terracota",
+      hex: "#D8522E",
+      tamano: "Mediano (10–20 cm)",
+      scale: 1,
+    };
+
+    const acabados = {
+      PLA: { roughness: 0.78, metalness: 0.04 },
+      PETG: { roughness: 0.34, metalness: 0.14 },
+      Resina: { roughness: 0.12, metalness: 0.22 },
+    };
+
+    function actualizarEnlacePedido() {
+      if (!btnPedido) return;
+      const base = NEGOCIO.igDmBase || "https://ig.me/m/krea3d.estudio";
+      const msg = `Hola! Quiero consultar por un presupuesto para una impresión 3D a medida — Material: ${cfg.material}, Color: ${cfg.color}, Tamaño: ${cfg.tamano}.`;
+      btnPedido.href = `${base}?text=${encodeURIComponent(msg)}`;
+    }
+
+    // Three.js scene
+    let matPieza = null;
+    let targetColor = null;
+    let targetRoughness = acabados.PLA.roughness;
+    let targetMetalness = acabados.PLA.metalness;
+    let targetScale = 1;
+
+    if (typeof THREE !== "undefined") {
+      const scene = new THREE.Scene();
+      const wInit = visorEl.clientWidth || 400;
+      const hInit = visorEl.clientHeight || 300;
+      const camera = new THREE.PerspectiveCamera(36, wInit / hInit, 0.1, 100);
+      camera.position.set(3.2, 2.35, 3.8);
+      camera.lookAt(0, 0.45, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(wInit, hInit);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      visorEl.appendChild(renderer.domElement);
+
+      // Iluminación limpia de estudio arquitectónico
+      scene.add(new THREE.AmbientLight(0xffffff, 0.68));
+      const keyLight = new THREE.DirectionalLight(0xfff7ee, 0.95);
+      keyLight.position.set(4, 6.5, 4.5);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 512;
+      keyLight.shadow.mapSize.height = 512;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xeef2ff, 0.35);
+      rimLight.position.set(-4, 3, -3.5);
+      scene.add(rimLight);
+
+      // Sombra suave sobre la base del visor
+      const suelo = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 10),
+        new THREE.ShadowMaterial({ opacity: 0.12 })
+      );
+      suelo.rotation.x = -Math.PI / 2;
+      suelo.position.y = -0.02;
+      suelo.receiveShadow = true;
+      scene.add(suelo);
+
+      // Volumen arquitectónico escalonado (maqueta minimalista)
+      targetColor = new THREE.Color(cfg.hex);
+      matPieza = new THREE.MeshStandardMaterial({
+        color: targetColor.clone(),
+        roughness: targetRoughness,
+        metalness: targetMetalness,
+      });
+
+      const grupo = new THREE.Group();
+      const bloques = [
+        { w: 2.1, h: 0.14, d: 1.65, x: 0, y: 0.07, z: 0 },        // Basamento
+        { w: 1.55, h: 0.56, d: 1.05, x: -0.18, y: 0.42, z: 0.12 }, // Cuerpo principal
+        { w: 0.88, h: 0.86, d: 0.88, x: 0.34, y: 0.96, z: -0.14 }, // Torre desplazada
+        { w: 1.18, h: 0.11, d: 0.68, x: -0.32, y: 0.76, z: -0.18 }, // Losa en voladizo
+        { w: 0.08, h: 0.56, d: 0.08, x: -0.82, y: 0.42, z: -0.44 }, // Columna 1
+        { w: 0.08, h: 0.56, d: 0.08, x: -0.46, y: 0.42, z: -0.44 }, // Columna 2
+        { w: 0.42, h: 0.24, d: 0.42, x: 0.52, y: 0.26, z: 0.44 },  // Volumen acceso
+      ];
+
+      bloques.forEach((b) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), matPieza);
+        mesh.position.set(b.x, b.y, b.z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        grupo.add(mesh);
+      });
+      scene.add(grupo);
+
+      // Interacción táctil y mouse con pointer events (sin bloquear scroll vertical en celular)
+      let arrastrando = false;
+      let prevX = 0;
+      let prevY = 0;
+      let rotY = 0.55;
+      let rotX = 0.08;
+
+      visorEl.addEventListener("pointerdown", (e) => {
+        arrastrando = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        if (visorEl.setPointerCapture) {
+          try { visorEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+      visorEl.addEventListener("pointermove", (e) => {
+        if (!arrastrando) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        rotY += dx * 0.011;
+        rotX = Math.max(-0.45, Math.min(0.55, rotX + dy * 0.008));
+      });
+      const soltar = () => { arrastrando = false; };
+      visorEl.addEventListener("pointerup", soltar);
+      visorEl.addEventListener("pointercancel", soltar);
+
+      // Adaptación responsiva del canvas
+      const redimensionar = () => {
+        const w = visorEl.clientWidth;
+        const h = visorEl.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(redimensionar).observe(visorEl);
+      } else {
+        window.addEventListener("resize", redimensionar, { passive: true });
+      }
+
+      // Bucle de render suave (auto-rotación + interpolación de color, acabado y escala)
+      let curScale = 1;
+      function animar() {
+        requestAnimationFrame(animar);
+        if (!arrastrando) rotY += 0.0045;
+        grupo.rotation.y += (rotY - grupo.rotation.y) * 0.14;
+        grupo.rotation.x += (rotX - grupo.rotation.x) * 0.14;
+
+        curScale += (targetScale - curScale) * 0.12;
+        grupo.scale.setScalar(curScale);
+
+        matPieza.color.lerp(targetColor, 0.12);
+        matPieza.roughness += (targetRoughness - matPieza.roughness) * 0.12;
+        matPieza.metalness += (targetMetalness - matPieza.metalness) * 0.12;
+
+        renderer.render(scene, camera);
+      }
+      animar();
+    }
+
+    // Selectores interactivos
+    const matCont = $("#cfg-material");
+    if (matCont) {
+      matCont.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cfg-pill");
+        if (!btn) return;
+        matCont.querySelectorAll(".cfg-pill").forEach((b) => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        cfg.material = btn.dataset.val;
+        const ac = acabados[cfg.material] || acabados.PLA;
+        targetRoughness = ac.roughness;
+        targetMetalness = ac.metalness;
+        actualizarEnlacePedido();
+      });
+    }
+
+    const colCont = $("#cfg-color");
+    if (colCont) {
+      colCont.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cfg-swatch");
+        if (!btn) return;
+        colCont.querySelectorAll(".cfg-swatch").forEach((b) => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        cfg.color = btn.dataset.val;
+        cfg.hex = btn.dataset.hex;
+        if (colorNombreEl) colorNombreEl.textContent = cfg.color;
+        if (targetColor) targetColor.set(cfg.hex);
+        actualizarEnlacePedido();
+      });
+    }
+
+    const tamCont = $("#cfg-tamano");
+    if (tamCont) {
+      tamCont.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cfg-pill");
+        if (!btn) return;
+        tamCont.querySelectorAll(".cfg-pill").forEach((b) => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        cfg.tamano = btn.dataset.val;
+        cfg.scale = parseFloat(btn.dataset.scale) || 1;
+        targetScale = cfg.scale;
+        actualizarEnlacePedido();
+      });
+    }
+
+    actualizarEnlacePedido();
+  }
+
   iniciarIntro3D();
+  iniciarConfigurador3D();
   renderCategorias();
   renderProductos();
   renderCombos();
