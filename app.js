@@ -307,6 +307,69 @@
     }, 350);
   });
 
+  // Intro rápida de impresión 3D capa por capa (1.3s totales)
+  function iniciarIntro3D() {
+    const intro = $("#krea-intro");
+    const logoImpreso = $("#intro-logo-impreso");
+    const extrusor = $("#intro-extrusor");
+    const telemetria = $("#intro-telemetria");
+    if (!intro) return;
+
+    const finalizarIntro = () => {
+      document.body.classList.remove("intro-bloqueo");
+      intro.classList.add("salir");
+      setTimeout(() => intro.classList.add("oculto"), 580);
+    };
+
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.body.classList.remove("intro-bloqueo");
+      intro.classList.add("oculto");
+      return;
+    }
+
+    const duracionImpresion = 1100;
+    const inicio = performance.now();
+    let salidaDisparada = false;
+
+    const dispararSalida = () => {
+      if (salidaDisparada) return;
+      salidaDisparada = true;
+      if (logoImpreso) logoImpreso.style.clipPath = "inset(0% 0 0 0)";
+      if (extrusor) {
+        extrusor.style.bottom = "100%";
+        extrusor.classList.add("listo");
+      }
+      if (telemetria) telemetria.textContent = "Z: 12.0mm  ·  100%";
+      setTimeout(finalizarIntro, 200);
+    };
+
+    function paso(ahora) {
+      const progreso = Math.min(1, (ahora - inicio) / duracionImpresion);
+      // Pequeños escalones sutiles de 24 capas para simular la extrusión 3D
+      const capa = Math.floor(progreso * 24) / 24;
+      const avance = progreso >= 1 ? 1 : capa;
+
+      if (logoImpreso) logoImpreso.style.clipPath = `inset(${((1 - avance) * 100).toFixed(1)}% 0 0 0)`;
+      if (extrusor) extrusor.style.bottom = `${(avance * 100).toFixed(1)}%`;
+      if (telemetria) {
+        const z = (avance * 12).toFixed(1);
+        const pct = Math.round(avance * 100);
+        telemetria.textContent = `Z: ${z}mm  ·  ${pct}%`;
+      }
+
+      if (progreso < 1) {
+        requestAnimationFrame(paso);
+      } else {
+        dispararSalida();
+      }
+    }
+
+    requestAnimationFrame(paso);
+    // Respaldo de seguridad si la pestaña se abrió en segundo plano
+    setTimeout(dispararSalida, 1400);
+  }
+
+  iniciarIntro3D();
   renderCategorias();
   renderProductos();
   renderCombos();

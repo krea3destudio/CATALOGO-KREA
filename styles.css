@@ -45,6 +45,72 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 body { position: relative; overflow-x: hidden; }
+body.intro-bloqueo { overflow: hidden; }
+
+/* Pantalla de introducción rápida: impresión 3D capa por capa del logo */
+.krea-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: #D8522E;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+.krea-intro.salir {
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+.krea-intro.oculto {
+  display: none;
+}
+.intro-escena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+.intro-logo-wrap {
+  position: relative;
+  width: clamp(160px, 42vw, 260px);
+}
+.intro-logo-fantasma {
+  width: 100%;
+  height: auto;
+  opacity: 0.14;
+}
+.intro-logo-impreso {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  clip-path: inset(100% 0 0 0);
+}
+.intro-extrusor {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  bottom: 0%;
+  height: 2px;
+  background: #F4EFE6;
+  box-shadow: 0 0 8px rgba(244, 239, 230, 0.6);
+  transition: opacity 0.2s ease;
+}
+.intro-extrusor.listo {
+  opacity: 0;
+}
+.intro-telemetria {
+  font-family: 'KreaHelvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  color: #F4EFE6;
+  opacity: 0.85;
+}
 ::selection {
   background: var(--naranja);
   color: var(--hueso);
