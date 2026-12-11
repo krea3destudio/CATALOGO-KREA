@@ -391,9 +391,60 @@
     setTimeout(dispararSalida, 1400);
   }
 
-  // Mini Configurador 3D interactivo (Three.js + enlace dinámico a Instagram DM)
+  // Parser liviano de archivos .STL (binario y ASCII) -> THREE.BufferGeometry
+  function parseSTL(buffer) {
+    const view = new DataView(buffer);
+    let esBinario = false;
+    if (buffer.byteLength >= 84) {
+      const triCount = view.getUint32(80, true);
+      if (84 + triCount * 50 === buffer.byteLength) esBinario = true;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+
+    if (esBinario) {
+      const triCount = view.getUint32(80, true);
+      const positions = new Float32Array(triCount * 9);
+      let offset = 84;
+      for (let i = 0; i < triCount; i++) {
+        offset += 12; // saltar normal (recalculamos con computeVertexNormals)
+        for (let v = 0; v < 3; v++) {
+          const base = i * 9 + v * 3;
+          positions[base] = view.getFloat32(offset, true);
+          positions[base + 1] = view.getFloat32(offset + 4, true);
+          positions[base + 2] = view.getFloat32(offset + 8, true);
+          offset += 12;
+        }
+        offset += 2; // attribute byte count
+      }
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    } else {
+      const texto = new TextDecoder().decode(buffer);
+      const verts = [];
+      const regex = /vertex\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
+      let match;
+      while ((match = regex.exec(texto)) !== null) {
+        verts.push(parseFloat(match[1]), parseFloat(match[2]), parseFloat(match[3]));
+      }
+      if (verts.length < 9) throw new Error("STL vacío o inválido");
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+    }
+
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    return geometry;
+  }
+
+  // Mini Configurador 3D interactivo (Three.js + carga de .STL + enlace dinámico a Instagram DM)
   function iniciarConfigurador3D() {
     const visorEl = $("#visor-3d");
+    const visorWrap = $("#visor-3d-wrap");
+    const dropzone = $("#stl-dropzone");
+    const stlInput = $("#stl-input");
+    const stlPrompt = $("#stl-prompt");
+    const stlEstado = $("#stl-estado");
+    const stlNombre = $("#stl-nombre");
+    const stlReset = $("#stl-reset");
     const btnPedido = $("#btn-pedido-medida");
     const colorNombreEl = $("#cfg-color-nombre");
     if (!visorEl) return;
@@ -404,6 +455,7 @@
       hex: "#D8522E",
       tamano: "Mediano (10–20 cm)",
       scale: 1,
+      archivoStl: "",
     };
 
     const acabados = {
@@ -415,7 +467,8 @@
     function actualizarEnlacePedido() {
       if (!btnPedido) return;
       const base = NEGOCIO.igDmBase || "https://ig.me/m/krea3d.estudio";
-      const msg = `Hola! Quiero consultar por un presupuesto para una impresión 3D a medida — Material: ${cfg.material}, Color: ${cfg.color}, Tamaño: ${cfg.tamano}.`;
+      const extraArchivo = cfg.archivoStl ? `, Archivo: ${cfg.archivoStl}` : "";
+      const msg = `Hola! Quiero consultar por un presupuesto para una impresión 3D a medida — Material: ${cfg.material}, Color: ${cfg.color}, Tamaño: ${cfg.tamano}${extraArchivo}.`;
       btnPedido.href = `${base}?text=${encodeURIComponent(msg)}`;
     }
 
@@ -425,6 +478,8 @@
     let targetRoughness = acabados.PLA.roughness;
     let targetMetalness = acabados.PLA.metalness;
     let targetScale = 1;
+    let cargarModeloStl = null;
+    let restaurarModeloDemo = null;
 
     if (typeof THREE !== "undefined") {
       const scene = new THREE.Scene();
@@ -464,7 +519,7 @@
       suelo.receiveShadow = true;
       scene.add(suelo);
 
-      // Volumen arquitectónico escalonado (maqueta minimalista)
+      // Material dinámico compartido entre el modelo de prueba y el STL del usuario
       targetColor = new THREE.Color(cfg.hex);
       matPieza = new THREE.MeshStandardMaterial({
         color: targetColor.clone(),
@@ -473,6 +528,7 @@
       });
 
       const grupo = new THREE.Group();
+      const modeloDemo = new THREE.Group();
       const bloques = [
         { w: 2.1, h: 0.14, d: 1.65, x: 0, y: 0.07, z: 0 },        // Basamento
         { w: 1.55, h: 0.56, d: 1.05, x: -0.18, y: 0.42, z: 0.12 }, // Cuerpo principal
@@ -488,9 +544,46 @@
         mesh.position.set(b.x, b.y, b.z);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
-        grupo.add(mesh);
+        modeloDemo.add(mesh);
       });
+      grupo.add(modeloDemo);
       scene.add(grupo);
+
+      let meshStlActual = null;
+
+      cargarModeloStl = (arrayBuffer) => {
+        const geometry = parseSTL(arrayBuffer);
+        geometry.center();
+        geometry.computeBoundingBox();
+
+        const size = new THREE.Vector3();
+        geometry.boundingBox.getSize(size);
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const escalaBase = 2.05 / maxDim;
+
+        if (meshStlActual) {
+          grupo.remove(meshStlActual);
+          meshStlActual.geometry.dispose();
+        }
+        modeloDemo.visible = false;
+
+        meshStlActual = new THREE.Mesh(geometry, matPieza);
+        meshStlActual.scale.setScalar(escalaBase);
+        // Apoya la base del STL sobre y = 0 para mantener las sombras limpias
+        meshStlActual.position.y = (size.y * escalaBase) * 0.5;
+        meshStlActual.castShadow = true;
+        meshStlActual.receiveShadow = true;
+        grupo.add(meshStlActual);
+      };
+
+      restaurarModeloDemo = () => {
+        if (meshStlActual) {
+          grupo.remove(meshStlActual);
+          meshStlActual.geometry.dispose();
+          meshStlActual = null;
+        }
+        modeloDemo.visible = true;
+      };
 
       // Interacción táctil y mouse con pointer events (sin bloquear scroll vertical en celular)
       let arrastrando = false;
@@ -554,6 +647,84 @@
       }
       animar();
     }
+
+    // Manejo de carga y Drag & Drop de archivos .STL
+    function procesarArchivoSTL(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".stl")) {
+        mostrarToast("Subí un archivo en formato .STL válido.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          if (cargarModeloStl) cargarModeloStl(reader.result);
+          cfg.archivoStl = file.name;
+          if (stlNombre) stlNombre.textContent = `✓ ${file.name}`;
+          if (stlPrompt) stlPrompt.hidden = true;
+          if (stlEstado) stlEstado.hidden = false;
+          actualizarEnlacePedido();
+          mostrarToast(`✓ Modelo cargado: ${file.name}`);
+        } catch (_) {
+          mostrarToast("No pudimos leer ese .STL. Probá con otro archivo.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    if (dropzone && stlInput) {
+      dropzone.addEventListener("click", (e) => {
+        if (e.target.closest("#stl-reset")) return;
+        stlInput.click();
+      });
+      dropzone.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && !e.target.closest("#stl-reset")) {
+          e.preventDefault();
+          stlInput.click();
+        }
+      });
+      stlInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          procesarArchivoSTL(e.target.files[0]);
+          stlInput.value = "";
+        }
+      });
+    }
+
+    if (stlReset) {
+      stlReset.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (restaurarModeloDemo) restaurarModeloDemo();
+        cfg.archivoStl = "";
+        if (stlPrompt) stlPrompt.hidden = false;
+        if (stlEstado) stlEstado.hidden = true;
+        actualizarEnlacePedido();
+      });
+    }
+
+    [dropzone, visorWrap].forEach((zona) => {
+      if (!zona) return;
+      ["dragenter", "dragover"].forEach((ev) => {
+        zona.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (dropzone) dropzone.classList.add("drag-activo");
+          if (visorWrap) visorWrap.classList.add("drag-activo");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        zona.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (dropzone) dropzone.classList.remove("drag-activo");
+          if (visorWrap) visorWrap.classList.remove("drag-activo");
+        });
+      });
+      zona.addEventListener("drop", (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) procesarArchivoSTL(file);
+      });
+    });
 
     // Selectores interactivos
     const matCont = $("#cfg-material");

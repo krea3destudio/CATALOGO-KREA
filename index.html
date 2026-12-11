@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>catálogo | krea3d.estudio</title>
   <link rel="icon" type="image/png" href="img/logo-krea-navidad.png" />
-  <link rel="stylesheet" href="styles.css?v=41" />
+  <link rel="stylesheet" href="styles.css?v=42" />
 </head>
 <body class="intro-bloqueo">
   <div id="krea-intro" class="krea-intro" aria-hidden="true">
@@ -266,9 +266,23 @@
       <p>hacemos maquetas arquitectónicas, prototipos y piezas personalizadas a partir de tu diseño, plano o archivo 3D.</p>
 
       <div class="configurador-grid">
-        <div class="visor-3d-wrap">
-          <div id="visor-3d" class="visor-3d" aria-label="Visor 3D interactivo de pieza arquitectónica"></div>
-          <span class="visor-leyenda">arrastrá para girar 360°</span>
+        <div class="visor-columna">
+          <div id="visor-3d-wrap" class="visor-3d-wrap">
+            <div id="visor-3d" class="visor-3d" aria-label="Visor 3D interactivo de pieza arquitectónica"></div>
+            <span class="visor-leyenda">arrastrá para girar 360°</span>
+          </div>
+
+          <div id="stl-dropzone" class="stl-dropzone" role="button" tabindex="0" aria-label="Subir archivo STL para previsualizar en 3D">
+            <input id="stl-input" type="file" accept=".stl" hidden />
+            <div id="stl-prompt" class="stl-prompt">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              <span>¿tenés tu archivo .STL? arrastralo acá o tocalo para ver cómo quedaría</span>
+            </div>
+            <div id="stl-estado" class="stl-estado" hidden>
+              <span id="stl-nombre" class="stl-nombre"></span>
+              <button type="button" id="stl-reset" class="stl-reset">quitar</button>
+            </div>
+          </div>
         </div>
 
         <div class="configurador-controles">
@@ -353,7 +367,7 @@
   <div id="toast-dm" class="toast-dm" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="productos.js?v=41"></script>
-  <script src="app.js?v=41"></script>
+  <script src="productos.js?v=42"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>

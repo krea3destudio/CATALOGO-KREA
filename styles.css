@@ -752,7 +752,12 @@ main.contenedor {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 32px;
-  align-items: center;
+  align-items: start;
+}
+.visor-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .visor-3d-wrap {
   position: relative;
@@ -761,7 +766,67 @@ main.contenedor {
   border-radius: 8px;
   height: 310px;
   overflow: hidden;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
+.visor-3d-wrap.drag-activo {
+  border-color: #D8522E;
+  background: rgba(216, 82, 46, 0.08);
+}
+.stl-dropzone {
+  border: 1.5px dashed rgba(17, 17, 17, 0.25);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+  cursor: pointer;
+  background: transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.stl-dropzone:hover,
+.stl-dropzone.drag-activo {
+  border-color: #D8522E;
+  background: rgba(216, 82, 46, 0.08);
+}
+.stl-prompt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #111111;
+}
+.stl-prompt svg {
+  color: #D8522E;
+  flex-shrink: 0;
+}
+.stl-estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: #111111;
+}
+.stl-estado[hidden] { display: none; }
+.stl-nombre {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stl-reset {
+  background: transparent;
+  border: 1px solid rgba(17, 17, 17, 0.3);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #111111;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.stl-reset:hover { border-color: #D8522E; color: #D8522E; }
 .visor-3d {
   width: 100%;
   height: 100%;
