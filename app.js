@@ -308,29 +308,6 @@
     }, 350);
   });
 
-  // Modo Slicer (cama de impresión 3D + coordenadas CAD en vivo en PC)
-  const btnSlicer = $("#btn-slicer");
-  const slicerCoords = $("#slicer-coords");
-
-  if (btnSlicer) {
-    btnSlicer.addEventListener("click", () => {
-      const activo = document.body.classList.toggle("slicer-mode");
-      btnSlicer.setAttribute("aria-pressed", String(activo));
-      btnSlicer.innerHTML = activo
-        ? '[ <span class="slicer-dot" aria-hidden="true"></span> MODO CATÁLOGO ]'
-        : "[ MODO SLICER ]";
-    });
-  }
-
-  if (slicerCoords) {
-    window.addEventListener("mousemove", (e) => {
-      if (!document.body.classList.contains("slicer-mode") || window.innerWidth <= 768) return;
-      const x = e.clientX.toFixed(1).padStart(5, "0");
-      const y = e.clientY.toFixed(1).padStart(5, "0");
-      slicerCoords.textContent = `X: ${x}   Y: ${y}   Z: 0.20mm`;
-    }, { passive: true });
-  }
-
   // Intro rápida de impresión 3D capa por capa (1.3s totales)
   function iniciarIntro3D() {
     const intro = $("#krea-intro");

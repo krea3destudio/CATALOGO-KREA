@@ -44,7 +44,7 @@ html, body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-body { position: relative; overflow-x: hidden; transition: background-color 0.3s ease, color 0.3s ease; }
+body { position: relative; overflow-x: hidden; }
 body.intro-bloqueo { overflow: hidden; }
 
 /* Pantalla de introducción rápida: impresión 3D capa por capa del logo */
@@ -266,43 +266,10 @@ main.contenedor {
   display: block;
   margin-top: -4px;
 }
-.navbar-acciones {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
 .navbar-links {
   display: flex;
   align-items: center;
-  gap: 20px;
-}
-.btn-slicer {
-  font-family: 'KreaHelvetica', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  background: transparent;
-  color: #F4EFE6;
-  border: 1px solid #111111;
-  padding: 6px 10px;
-  border-radius: 2px;
-  cursor: pointer;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-.btn-slicer:hover {
-  background-color: rgba(17, 17, 17, 0.18);
-}
-.slicer-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #D8522E;
-  display: inline-block;
+  gap: 24px;
 }
 .navbar-links a {
   color: var(--hueso);
@@ -409,9 +376,6 @@ main.contenedor {
     font-size: clamp(2rem, 9vw, 2.75rem);
   }
   .menu-toggle { display: flex; }
-  .navbar-acciones { gap: 10px; }
-  .btn-slicer { font-size: 10px; letter-spacing: 1px; padding: 5px 7px; }
-  .navbar-marca span { display: none; }
   .navbar-links {
     display: none;
     position: absolute;
@@ -874,178 +838,4 @@ dialog::backdrop { background: rgba(29,26,23,.6); backdrop-filter: blur(3px); }
 .toast-dm.visible {
   opacity: 1;
   transform: translate(-50%, 0);
-}
-
-/* =====================================================
-   MODO SLICER (Cama de impresión 3D / plano técnico)
-   ===================================================== */
-.slicer-coords {
-  display: none;
-  position: fixed;
-  bottom: 16px;
-  left: 20px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.5px;
-  font-variant-numeric: tabular-nums;
-  color: #D8522E;
-  background: rgba(17, 17, 17, 0.88);
-  border: 1px solid rgba(216, 82, 46, 0.4);
-  padding: 4px 8px;
-  border-radius: 2px;
-  pointer-events: none;
-  z-index: 900;
-}
-body.slicer-mode .slicer-coords { display: block; }
-@media (max-width: 768px) {
-  body.slicer-mode .slicer-coords { display: none; }
-}
-
-body.slicer-mode {
-  background-color: #111111;
-  color: #F4EFE6;
-  background-image:
-    linear-gradient(to right, rgba(216, 82, 46, 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(216, 82, 46, 0.25) 1px, transparent 1px),
-    linear-gradient(to right, rgba(216, 82, 46, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(216, 82, 46, 0.12) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-}
-body.slicer-mode .navbar {
-  background: #141414;
-  border-bottom: 1px solid rgba(216, 82, 46, 0.45);
-}
-body.slicer-mode .navbar-links {
-  background: #141414;
-}
-body.slicer-mode .btn-slicer {
-  border-color: #D8522E;
-  color: #F4EFE6;
-  background: rgba(216, 82, 46, 0.12);
-}
-body.slicer-mode .nota-precios,
-body.slicer-mode .fiesta-cuerpo h3,
-body.slicer-mode .combo-cuerpo h3,
-body.slicer-mode .info h3,
-body.slicer-mode .detalle h2,
-body.slicer-mode .detalle dt {
-  color: #F4EFE6;
-}
-body.slicer-mode .contador,
-body.slicer-mode .vacio,
-body.slicer-mode .fiesta-medida,
-body.slicer-mode .combo-lista,
-body.slicer-mode .info .material,
-body.slicer-mode .pedidos-medida p,
-body.slicer-mode .detalle dl {
-  color: rgba(244, 239, 230, 0.72);
-}
-body.slicer-mode .controles input,
-body.slicer-mode .controles select {
-  background: #181818;
-  color: #F4EFE6;
-  border-color: rgba(216, 82, 46, 0.45);
-}
-body.slicer-mode .controles input::placeholder {
-  color: rgba(244, 239, 230, 0.45);
-}
-body.slicer-mode .chip {
-  color: #F4EFE6;
-  border-color: rgba(244, 239, 230, 0.35);
-}
-body.slicer-mode .chip:hover {
-  border-color: #D8522E;
-  color: #D8522E;
-}
-body.slicer-mode .chip.activo {
-  background: #D8522E;
-  border-color: #D8522E;
-  color: #F4EFE6;
-}
-
-/* Tarjetas técnicas con marcas de registro en esquinas */
-body.slicer-mode .producto,
-body.slicer-mode .fiesta-card,
-body.slicer-mode .combo-card {
-  background-color: #181818;
-  border: 1px solid rgba(216, 82, 46, 0.45);
-  position: relative;
-}
-body.slicer-mode .producto::before,
-body.slicer-mode .fiesta-card::before,
-body.slicer-mode .combo-card::before,
-body.slicer-mode .producto::after,
-body.slicer-mode .fiesta-card::after,
-body.slicer-mode .combo-card::after {
-  content: "";
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  pointer-events: none;
-  z-index: 4;
-}
-body.slicer-mode .producto::before,
-body.slicer-mode .fiesta-card::before,
-body.slicer-mode .combo-card::before {
-  top: 4px;
-  left: 4px;
-  border-top: 1.5px solid #D8522E;
-  border-left: 1.5px solid #D8522E;
-}
-body.slicer-mode .producto::after,
-body.slicer-mode .fiesta-card::after,
-body.slicer-mode .combo-card::after {
-  bottom: 4px;
-  right: 4px;
-  border-bottom: 1.5px solid #D8522E;
-  border-right: 1.5px solid #D8522E;
-}
-body.slicer-mode .imagen.alt {
-  background: #222222;
-  color: #F4EFE6;
-}
-body.slicer-mode .fiesta-tag,
-body.slicer-mode .combo-tag {
-  color: #F4EFE6;
-  border-color: rgba(216, 82, 46, 0.65);
-}
-body.slicer-mode .info .precio,
-body.slicer-mode .detalle .precio,
-body.slicer-mode .fiesta-precio,
-body.slicer-mode .combo-precio {
-  background-color: #D8522E;
-  color: #F4EFE6;
-}
-body.slicer-mode .combo-anterior {
-  color: rgba(244, 239, 230, 0.55);
-}
-body.slicer-mode .fiesta-accion,
-body.slicer-mode .fiesta-accion:visited,
-body.slicer-mode .combo-accion,
-body.slicer-mode .combo-accion:visited {
-  color: #F4EFE6;
-}
-body.slicer-mode .fiesta-accion:hover,
-body.slicer-mode .combo-accion:hover {
-  color: #D8522E;
-}
-body.slicer-mode .btn-consulta,
-body.slicer-mode .btn-consulta:visited {
-  background-color: #D8522E;
-  color: #F4EFE6;
-}
-body.slicer-mode dialog {
-  background: #181818;
-  color: #F4EFE6;
-  border: 1px solid rgba(216, 82, 46, 0.5);
-}
-body.slicer-mode .cerrar {
-  background: #D8522E;
-  color: #F4EFE6;
-}
-body.slicer-mode .krea-marquee {
-  border-color: rgba(216, 82, 46, 0.4);
-}
-body.slicer-mode .krea-marquee-item {
-  opacity: 0.9;
 }
