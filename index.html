@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>catálogo | krea3d.estudio</title>
   <link rel="icon" type="image/png" href="img/logo-krea-navidad.png" />
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=37" />
 </head>
 <body class="intro-bloqueo">
   <div id="krea-intro" class="krea-intro" aria-hidden="true">
@@ -24,16 +24,19 @@
         <img src="img/logo-krea-navidad.png" alt="krea3d.estudio" class="navbar-logo" />
         <span>krea3d.estudio</span>
       </a>
-      <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <div id="navbar-links" class="navbar-links">
-        <a href="#inicio">Inicio</a>
-        <a href="#catalogo">Catálogo</a>
-        <a href="#especial-fiestas">Especial Fiestas <span class="nav-punto" aria-hidden="true">●</span></a>
-        <a href="#combos">Combos</a>
-        <a href="#pedidos-a-medida">Pedidos a medida</a>
-        <a href="#contacto">Contacto</a>
+      <div class="navbar-acciones">
+        <div id="navbar-links" class="navbar-links">
+          <a href="#inicio">Inicio</a>
+          <a href="#catalogo">Catálogo</a>
+          <a href="#especial-fiestas">Especial Fiestas <span class="nav-punto" aria-hidden="true">●</span></a>
+          <a href="#combos">Combos</a>
+          <a href="#pedidos-a-medida">Pedidos a medida</a>
+          <a href="#contacto">Contacto</a>
+        </div>
+        <button id="btn-slicer" class="btn-slicer" type="button" aria-pressed="false">[ MODO SLICER ]</button>
+        <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </nav>
@@ -277,9 +280,10 @@
     <div class="contenedor" id="pie-contenido"></div>
   </footer>
 
+  <div id="slicer-coords" class="slicer-coords" aria-hidden="true">X: 000.0 &nbsp; Y: 000.0 &nbsp; Z: 0.20mm</div>
   <div id="toast-dm" class="toast-dm" role="status" aria-live="polite"></div>
 
-  <script src="productos.js?v=36"></script>
-  <script src="app.js?v=36"></script>
+  <script src="productos.js?v=37"></script>
+  <script src="app.js?v=37"></script>
 </body>
 </html>
