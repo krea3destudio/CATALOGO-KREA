@@ -20,6 +20,7 @@ const NEGOCIO = {
   moneda: "ARS",
   instagram: "@krea3d.estudio",
   instagramUrl: "https://www.instagram.com/krea3d.estudio/",
+  email: "krea3d.estudio@gmail.com",
   igDmBase: "https://ig.me/m/krea3d.estudio",
   link: "https://ig.me/m/krea3d.estudio?text=Hola!%20Quiero%20consultar%20por%20un%20presupuesto%20para%20un%20proyecto%20o%20impresi%C3%B3n%203D",
 };

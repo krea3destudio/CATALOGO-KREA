@@ -128,7 +128,7 @@ button, input, select, textarea, dialog {
 }
 
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-#especial-fiestas, #catalogo, #combos, #pedidos-a-medida { scroll-margin-top: 76px; }
+#especial-fiestas, #catalogo, #combos, #pedidos-a-medida, #quienes-somos { scroll-margin-top: 76px; }
 
 /* Revelado progresivo por capas al scrollear (efecto extrusión impresión 3D) */
 main.contenedor {
@@ -739,7 +739,7 @@ main.contenedor {
 
 /* Pedidos a medida + Mini Configurador 3D */
 .pedidos-medida {
-  padding: 0 0 72px;
+  padding: 0;
 }
 .pedidos-medida .titulo-seccion { margin-top: 0; margin-bottom: 14px; }
 .pedidos-medida p {
@@ -910,12 +910,74 @@ dialog::backdrop { background: rgba(29,26,23,.6); backdrop-filter: blur(3px); }
   .modal-cuerpo .imagen { min-height: 200px; }
 }
 
+/* Quiénes somos */
+.quienes-somos {
+  padding: 0 0 64px;
+}
+.quienes-somos .titulo-seccion {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+.quienes-bajada {
+  color: #111111;
+  font-size: 0.98rem;
+  margin-bottom: 20px;
+}
+.equipo-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.equipo-pill,
+.equipo-pill:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #111111;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  border: 1px solid rgba(17, 17, 17, 0.2);
+  border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.equipo-pill:hover {
+  background-color: #111111;
+  border-color: #111111;
+  color: #F4EFE6;
+}
+@media (max-width: 560px) {
+  .equipo-links {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .equipo-pill {
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+}
+
 /* Pie */
 .pie { background: var(--naranja); color: #F4EFE6; padding: 32px 0; font-size: .95rem; position: relative; z-index: 3; }
 .pie .contenedor { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
 .pie-marca { display: flex; align-items: center; gap: 12px; }
 .pie-logo { height: 34px; width: auto; object-fit: contain; display: block; margin-top: -4px; }
 .pie strong { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+.pie-enlaces {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.pie-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
 .pie a,
 .pie a:visited,
 .pie a:active {

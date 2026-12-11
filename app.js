@@ -25,8 +25,14 @@
       <img src="img/logo-krea-navidad.png" alt="${escapar(NEGOCIO.nombre)}" class="pie-logo" />
       <strong>${escapar(NEGOCIO.nombre)}</strong>
     </div>
-    <div>
-      <a href="${escapar(NEGOCIO.instagramUrl)}" target="_blank" rel="noopener noreferrer">${escapar(NEGOCIO.instagram)}</a> ·
+    <div class="pie-enlaces">
+      <a href="mailto:${escapar(NEGOCIO.email)}" id="copiar-mail" class="pie-mail" title="Copiar correo">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span>${escapar(NEGOCIO.email)}</span>
+      </a>
+      <span aria-hidden="true">·</span>
+      <a href="${escapar(NEGOCIO.instagramUrl)}" target="_blank" rel="noopener noreferrer">${escapar(NEGOCIO.instagram)}</a>
+      <span aria-hidden="true">·</span>
       <a href="${escapar(NEGOCIO.link)}">consultá tu pedido</a>
     </div>`;
 
@@ -194,6 +200,12 @@
     registrarCapa($("#pedidos-a-medida p"), 90);
     registrarCapa($(".configurador-grid"), 180);
 
+    // Sección "quiénes somos"
+    registrarCapa($("#quienes-somos .quienes-bajada"), 60);
+    document.querySelectorAll(".equipo-pill").forEach((pill, i) => {
+      registrarCapa(pill, (i % 4) * 70);
+    });
+
     observarProductos();
   }
 
@@ -278,6 +290,15 @@
   }
 
   document.addEventListener("click", (e) => {
+    const enlaceMail = e.target.closest("#copiar-mail");
+    if (enlaceMail) {
+      e.preventDefault();
+      const mail = NEGOCIO.email || "krea3d.estudio@gmail.com";
+      copiarAlPortapapeles(mail);
+      mostrarToast(`✓ Mail copiado: ${mail}`);
+      return;
+    }
+
     const enlace = e.target.closest('a[href*="ig.me/m/krea3d.estudio"]');
     if (!enlace) return;
     e.preventDefault();
