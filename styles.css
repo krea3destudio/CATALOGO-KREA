@@ -60,61 +60,39 @@ button, input, select, textarea, dialog {
 .contenedor { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 #especial-fiestas, #catalogo, #combos, #pedidos-a-medida { scroll-margin-top: 76px; }
 
-/* Ruta técnica discontinua (estilo plano de corte / costura 3D) vinculada al scroll */
+/* Revelado progresivo por capas al scrollear (efecto extrusión impresión 3D) */
 main.contenedor {
   position: relative;
   z-index: 2;
   background: transparent;
 }
-.krea-scroll-trail {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 1;
-  pointer-events: none;
-  overflow: visible;
+.capa-reveal {
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transform: translateY(24px);
+  clip-path: inset(12% 0 0 0);
+  will-change: opacity, transform, clip-path;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
-.krea-scroll-trail.is-visible {
+.capa-reveal.en-vista {
   opacity: 1;
+  transform: translateY(0);
+  clip-path: inset(0 0 0 0);
 }
-.trail-path {
-  fill: none;
-  stroke: #D8522E;
-  stroke-width: 2.5;
-  stroke-dasharray: 8 8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.85;
+.capa-reveal.listo {
+  will-change: auto;
+  clip-path: none;
+  transition: transform .2s ease, border-color .2s ease, opacity .2s ease;
 }
-@media (max-width: 768px) {
-  .trail-path {
-    stroke-width: 2;
-    stroke-dasharray: 7 7;
+@media (prefers-reduced-motion: reduce) {
+  .capa-reveal {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
   }
-}
-.trail-end {
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.trail-end.is-shown {
-  opacity: 1;
-}
-.trail-arrow {
-  fill: #D8522E;
-}
-.trail-pulse {
-  fill: #D8522E;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: kreaPulso 2s ease-out infinite;
-}
-@keyframes kreaPulso {
-  0% { transform: scale(0.8); opacity: 0.55; }
-  70% { transform: scale(2.4); opacity: 0; }
-  100% { transform: scale(2.4); opacity: 0; }
 }
 
 /* Filtro CSS para renderizar el PNG del logo en tono crema/hueso (#F4EFE6) */
@@ -455,10 +433,8 @@ main.contenedor {
   position: relative; z-index: 2;
   border: 1px solid rgba(0, 0, 0, 0.12);
   transition: transform .2s ease, border-color .2s ease;
-  animation: aparecer .35s ease both;
 }
 .producto:hover, .producto:focus-visible { transform: translateY(-2px); border-color: rgba(216, 82, 46, 0.45); }
-@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } }
 
 .imagen {
   aspect-ratio: 1 / 1; position: relative; overflow: hidden;

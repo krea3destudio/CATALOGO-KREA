@@ -75,7 +75,7 @@
           <span class="precio">${precioTexto(p)}</span>
         </div>
       </article>`).join("");
-    if (typeof construirTrail === "function") requestAnimationFrame(construirTrail);
+    if (typeof observarProductos === "function") observarProductos();
   }
 
   function abrirModal(id, pos) {
@@ -126,157 +126,73 @@
   const hero = $("#inicio");
   const menuToggle = $("#menu-toggle");
   const navbarLinks = $("#navbar-links");
-  const trailSvg = $("#krea-scroll-trail");
-  const catalogoEl = $("#catalogo");
-  const combosEl = $("#combos");
-  const pedidosEl = $("#pedidos-a-medida");
-  const btnConsulta = $(".btn-consulta");
-
-  let trailClipRect = null;
-  let trailEndEl = null;
-  let trailStartY = 0;
-  let trailEndY = 0;
-
-  function actualizarDibujoTrail() {
-    if (!trailClipRect) return;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const pctScroll = Math.min(1, window.scrollY / maxScroll);
-    const factorViewport = 0.68 + pctScroll * 0.36;
-    const altoScroll = Math.max(trailStartY + 80, window.scrollY + window.innerHeight * factorViewport);
-    const altoRevelado = Math.min(trailEndY + 32, altoScroll);
-
-    trailClipRect.setAttribute("height", altoRevelado.toFixed(0));
-    if (trailEndEl) trailEndEl.classList.toggle("is-shown", altoRevelado >= trailEndY - 8);
-  }
-
-  function construirTrail() {
-    if (!trailSvg || !hero) return;
-
-    trailSvg.style.height = "0px";
-    const W = document.documentElement.clientWidth || window.innerWidth;
-    const H = document.documentElement.scrollHeight;
-    if (!W || !H) return;
-
-    const esMobile = W <= 768;
-    trailStartY = hero.offsetTop + hero.offsetHeight + 14;
-
-    const yCat = catalogoEl
-      ? catalogoEl.getBoundingClientRect().top + window.scrollY - 22
-      : trailStartY + (H - trailStartY) * 0.28;
-    const yCombos = combosEl
-      ? combosEl.getBoundingClientRect().top + window.scrollY - 8
-      : trailStartY + (H - trailStartY) * 0.62;
-    const yPedidos = pedidosEl
-      ? pedidosEl.getBoundingClientRect().top + window.scrollY + 4
-      : H - 240;
-
-    let btnLeft = W * 0.15;
-    let btnRight = W * 0.55;
-    let btnMidY = yPedidos + 140;
-    if (btnConsulta) {
-      const rBtn = btnConsulta.getBoundingClientRect();
-      btnLeft = rBtn.left + window.scrollX;
-      btnRight = rBtn.right + window.scrollX;
-      btnMidY = rBtn.top + window.scrollY + rBtn.height * 0.5;
-    }
-
-    const targetY = btnMidY;
-    trailEndY = targetY;
-
-    let dPartes = [];
-    let arrowPoints = "";
-    let pulseX = 0;
-
-    if (!esMobile && btnLeft >= 70) {
-      // PC (> 768px): baja por espacio lateral izquierdo, curva S suave entre catálogo y combos,
-      // cruza limpia sobre "pedidos a medida" y entra horizontal (→) al borde izquierdo del botón
-      const xIzq = Math.max(24, Math.min(btnLeft - 56, W * 0.065));
-      const xDer = Math.min(W - 24, W * 0.935);
-      const targetX = btnLeft - 10;
-      pulseX = targetX - 4;
-
-      dPartes = [
-        `M ${xIzq.toFixed(1)} ${trailStartY.toFixed(1)}`,
-        `C ${xIzq.toFixed(1)} ${(trailStartY + (yCombos - trailStartY) * 0.65).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCombos - 90).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCombos - 20).toFixed(1)}`,
-        `C ${xIzq.toFixed(1)} ${(yCombos + 40).toFixed(1)}, ${xDer.toFixed(1)} ${(yCombos - 40).toFixed(1)}, ${xDer.toFixed(1)} ${(yCombos + 50).toFixed(1)}`,
-        `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.65).toFixed(1)}, ${xIzq.toFixed(1)} ${(yPedidos - 45).toFixed(1)}, ${xIzq.toFixed(1)} ${yPedidos.toFixed(1)}`,
-        `C ${xIzq.toFixed(1)} ${(yPedidos + (targetY - yPedidos) * 0.85).toFixed(1)}, ${(targetX - 55).toFixed(1)} ${targetY.toFixed(1)}, ${(targetX - 8).toFixed(1)} ${targetY.toFixed(1)}`,
-      ];
-      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX - 9).toFixed(1)},${(targetY - 5).toFixed(1)} ${(targetX - 9).toFixed(1)},${(targetY + 5).toFixed(1)}`;
-    } else {
-      // Celular (<= 768px): zig-zag suave por los espacios horizontales libres entre bloques,
-      // baja por el margen derecho limpio y gira apuntando al borde derecho del botón (←)
-      const xIzq = 16;
-      const xDer = W - 16;
-      const xMargenDer = W - 12;
-      const targetX = Math.min(xMargenDer - 14, btnRight + 10);
-      const rCodo = Math.min(12, Math.max(5, (xMargenDer - targetX) * 0.35));
-      pulseX = targetX + 4;
-
-      dPartes = [
-        `M ${xIzq.toFixed(1)} ${trailStartY.toFixed(1)}`,
-        `C ${(W * 0.45).toFixed(1)} ${trailStartY.toFixed(1)}, ${xDer.toFixed(1)} ${(trailStartY + 18).toFixed(1)}, ${xDer.toFixed(1)} ${(trailStartY + 48).toFixed(1)}`,
-        `C ${xDer.toFixed(1)} ${(trailStartY + (yCat - trailStartY) * 0.65).toFixed(1)}, ${xIzq.toFixed(1)} ${(yCat - 35).toFixed(1)}, ${xIzq.toFixed(1)} ${yCat.toFixed(1)}`,
-        `C ${xIzq.toFixed(1)} ${(yCat + (yCombos - yCat) * 0.55).toFixed(1)}, ${xDer.toFixed(1)} ${(yCombos - 40).toFixed(1)}, ${xDer.toFixed(1)} ${yCombos.toFixed(1)}`,
-        `C ${xDer.toFixed(1)} ${(yCombos + (yPedidos - yCombos) * 0.55).toFixed(1)}, ${xMargenDer.toFixed(1)} ${(yPedidos - 35).toFixed(1)}, ${xMargenDer.toFixed(1)} ${yPedidos.toFixed(1)}`,
-        `L ${xMargenDer.toFixed(1)} ${(targetY - rCodo).toFixed(1)}`,
-        `Q ${xMargenDer.toFixed(1)} ${targetY.toFixed(1)}, ${(xMargenDer - rCodo).toFixed(1)} ${targetY.toFixed(1)}`,
-        `L ${(targetX + 8).toFixed(1)} ${targetY.toFixed(1)}`,
-      ];
-      arrowPoints = `${targetX.toFixed(1)},${targetY.toFixed(1)} ${(targetX + 9).toFixed(1)},${(targetY - 5).toFixed(1)} ${(targetX + 9).toFixed(1)},${(targetY + 5).toFixed(1)}`;
-    }
-
-    trailSvg.style.height = `${H}px`;
-    trailSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    trailSvg.innerHTML = `
-      <defs>
-        <clipPath id="trail-clip" clipPathUnits="userSpaceOnUse">
-          <rect id="trail-clip-rect" x="0" y="0" width="${W}" height="${Math.round(trailStartY + 80)}" />
-        </clipPath>
-      </defs>
-      <g clip-path="url(#trail-clip)">
-        <path class="trail-path" d="${dPartes.join(" ")}" />
-      </g>
-      <g id="trail-end" class="trail-end">
-        <circle class="trail-pulse" cx="${pulseX.toFixed(1)}" cy="${targetY.toFixed(1)}" r="4.5" />
-        <polygon class="trail-arrow" points="${arrowPoints}" />
-      </g>`;
-
-    trailClipRect = $("#trail-clip-rect");
-    trailEndEl = $("#trail-end");
-    actualizarDibujoTrail();
-  }
 
   if (navbar && hero) {
     const actualizarScroll = () => {
       const visible = hero.getBoundingClientRect().bottom <= 0;
       navbar.classList.toggle("is-visible", visible);
-      if (trailSvg) trailSvg.classList.toggle("is-visible", visible);
       if (!visible && navbarLinks && menuToggle) {
         navbarLinks.classList.remove("abierto");
         menuToggle.setAttribute("aria-expanded", "false");
       }
-      actualizarDibujoTrail();
     };
-    const observador = new IntersectionObserver(actualizarScroll, { threshold: 0 });
-    observador.observe(hero);
+    const observadorHero = new IntersectionObserver(actualizarScroll, { threshold: 0 });
+    observadorHero.observe(hero);
     window.addEventListener("scroll", actualizarScroll, { passive: true });
-
-    let timerResize = 0;
-    window.addEventListener("resize", () => {
-      clearTimeout(timerResize);
-      timerResize = setTimeout(() => {
-        construirTrail();
-        actualizarScroll();
-      }, 100);
-    }, { passive: true });
-
-    window.addEventListener("load", () => {
-      construirTrail();
-      actualizarScroll();
-    });
-    construirTrail();
+    window.addEventListener("resize", actualizarScroll, { passive: true });
     actualizarScroll();
+  }
+
+  // Revelado progresivo por capas (efecto impresión 3D) con IntersectionObserver y stagger por columna
+  const observadorCapas = new IntersectionObserver(
+    (entradas) => {
+      entradas.forEach((entrada) => {
+        if (!entrada.isIntersecting) return;
+        const el = entrada.target;
+        el.classList.add("en-vista");
+        observadorCapas.unobserve(el);
+        const delayMs = parseInt(el.style.getPropertyValue("--reveal-delay") || "0", 10);
+        setTimeout(() => el.classList.add("listo"), 600 + delayMs);
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+  );
+
+  function registrarCapa(el, delayMs = 0) {
+    if (!el || el.classList.contains("en-vista")) return;
+    el.classList.add("capa-reveal");
+    el.style.setProperty("--reveal-delay", `${delayMs}ms`);
+    observadorCapas.observe(el);
+  }
+
+  function observarProductos() {
+    document.querySelectorAll("#grilla .producto").forEach((card, i) => {
+      registrarCapa(card, (i % 4) * 70);
+    });
+  }
+
+  function iniciarReveladoCapas() {
+    // Títulos y notas de sección (excepto pedidos a medida que lleva su propio stagger de 3 pasos)
+    document.querySelectorAll("main > .titulo-seccion, main > .nota-precios, #especial-fiestas .titulo-seccion, #especial-fiestas .nota-precios, #combos .titulo-seccion, #combos .nota-precios").forEach((el) => {
+      registrarCapa(el, 0);
+    });
+
+    // Tarjetas de Especial Fiestas (stagger 0, 70, 140, 210ms)
+    document.querySelectorAll(".fiesta-card").forEach((card, i) => {
+      registrarCapa(card, (i % 4) * 70);
+    });
+
+    // Tarjetas de Combos & Promos (stagger 0, 70, 140ms)
+    document.querySelectorAll(".combo-card").forEach((card, i) => {
+      registrarCapa(card, (i % 3) * 70);
+    });
+
+    // Remate escalonado en 3 pasos para "pedidos a medida" (0ms, 90ms, 180ms)
+    registrarCapa($("#pedidos-a-medida .titulo-seccion"), 0);
+    registrarCapa($("#pedidos-a-medida p"), 90);
+    registrarCapa($("#pedidos-a-medida .btn-consulta"), 180);
+
+    observarProductos();
   }
 
   if (menuToggle && navbarLinks) {
@@ -393,4 +309,5 @@
   renderCategorias();
   renderProductos();
   renderCombos();
+  iniciarReveladoCapas();
 })();
