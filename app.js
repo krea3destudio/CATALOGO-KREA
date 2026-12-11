@@ -486,8 +486,8 @@
       const wInit = visorEl.clientWidth || 400;
       const hInit = visorEl.clientHeight || 300;
       const pivot = new THREE.Vector3(0, 0.65, 0);
-      const baseCamDir = new THREE.Vector3(3.2, 1.9, 3.8).normalize();
-      const DIST_INICIAL = 5.1;
+      const baseCamDir = new THREE.Vector3(0.75, 0.85, 4.8).normalize();
+      const DIST_INICIAL = 4.9;
       let camDist = DIST_INICIAL;
       let targetCamDist = DIST_INICIAL;
 
@@ -542,29 +542,95 @@
       const grupo = new THREE.Group();
       grupo.position.copy(pivot);
 
-      const modeloDemo = new THREE.Group();
-      const bloques = [
-        { w: 2.1, h: 0.14, d: 1.65, x: 0, y: 0.07, z: 0 },        // Basamento
-        { w: 1.55, h: 0.56, d: 1.05, x: -0.18, y: 0.42, z: 0.12 }, // Cuerpo principal
-        { w: 0.88, h: 0.86, d: 0.88, x: 0.34, y: 0.96, z: -0.14 }, // Torre desplazada
-        { w: 1.18, h: 0.11, d: 0.68, x: -0.32, y: 0.76, z: -0.18 }, // Losa en voladizo
-        { w: 0.08, h: 0.56, d: 0.08, x: -0.82, y: 0.42, z: -0.44 }, // Columna 1
-        { w: 0.08, h: 0.56, d: 0.08, x: -0.46, y: 0.42, z: -0.44 }, // Columna 2
-        { w: 0.42, h: 0.24, d: 0.42, x: 0.52, y: 0.26, z: 0.44 },  // Volumen acceso
-      ];
+      // Logo tipográfico KREA en 3D (k invertida, r, e, Λ) extruido con biseles reales
+      function crearLogoKrea3D(material) {
+        const logoGroup = new THREE.Group();
+        const extrudeOpts = {
+          depth: 38,
+          bevelEnabled: true,
+          bevelThickness: 3.5,
+          bevelSize: 2.4,
+          bevelSegments: 3,
+          curveSegments: 32,
+        };
 
-      // Centramos verticalmente el modelo demo en el origen de grupo para que gire en el lugar 360°
-      bloques.forEach((b) => {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), matPieza);
-        mesh.position.set(b.x, b.y - 0.65, b.z);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        modeloDemo.add(mesh);
-      });
+        // 1) K invertida (brazo diagonal a la izquierda + asta vertical a la derecha)
+        const kShape = new THREE.Shape();
+        kShape.moveTo(100, 0);
+        kShape.lineTo(136, 0);
+        kShape.lineTo(136, 158);
+        kShape.lineTo(100, 158);
+        kShape.lineTo(100, 96);
+        kShape.lineTo(36, 158);
+        kShape.lineTo(0, 158);
+        kShape.lineTo(74, 79);
+        kShape.lineTo(0, 0);
+        kShape.lineTo(36, 0);
+        kShape.lineTo(100, 62);
+        kShape.closePath();
+
+        // 2) r geométrica
+        const rShape = new THREE.Shape();
+        rShape.moveTo(146, 0);
+        rShape.lineTo(174, 0);
+        rShape.lineTo(174, 96);
+        rShape.quadraticCurveTo(174, 130, 214, 130);
+        rShape.lineTo(214, 158);
+        rShape.quadraticCurveTo(186, 158, 174, 138);
+        rShape.lineTo(174, 158);
+        rShape.lineTo(146, 158);
+        rShape.closePath();
+
+        // 3) e geométrica con abertura inferior derecha y hueco superior
+        const eShape = new THREE.Shape();
+        const cx = 282, cy = 79, rx = 74, ry = 79, irx = 51, iry = 56;
+        const aGap = -0.62; // abertura inferior derecha (~-35°)
+        eShape.absellipse(cx, cy, rx, ry, 0, Math.PI * 2 + aGap, false, 0);
+        const ixEnd = cx + Math.cos(aGap) * irx;
+        const iyEnd = cy + Math.sin(aGap) * iry;
+        eShape.lineTo(ixEnd, iyEnd);
+        eShape.absellipse(cx, cy, irx, iry, Math.PI * 2 + aGap, Math.PI, true, 0);
+        eShape.lineTo(cx + rx, cy);
+        eShape.closePath();
+
+        const eHole = new THREE.Path();
+        eHole.moveTo(cx + irx, cy + 12);
+        eHole.absellipse(cx, cy, irx, iry, 0.22, Math.PI - 0.22, false, 0);
+        eHole.lineTo(cx + irx, cy + 12);
+        eHole.closePath();
+        eShape.holes.push(eHole);
+
+        // 4) Λ (A sin barra horizontal)
+        const aShape = new THREE.Shape();
+        aShape.moveTo(352, 0);
+        aShape.lineTo(380, 0);
+        aShape.lineTo(418, 108);
+        aShape.lineTo(456, 0);
+        aShape.lineTo(484, 0);
+        aShape.lineTo(432, 158);
+        aShape.lineTo(404, 158);
+        aShape.closePath();
+
+        const escala = 2.65 / 484;
+        [kShape, rShape, eShape, aShape].forEach((sh) => {
+          const geo = new THREE.ExtrudeGeometry(sh, extrudeOpts);
+          geo.translate(-242, -79, -19);
+          geo.scale(escala, escala, escala);
+          geo.computeVertexNormals();
+          const mesh = new THREE.Mesh(geo, material);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          logoGroup.add(mesh);
+        });
+
+        return logoGroup;
+      }
+
+      const modeloDemo = crearLogoKrea3D(matPieza);
       grupo.add(modeloDemo);
       scene.add(grupo);
 
-      const initialQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.08, 0.55, 0));
+      const initialQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.04, 0.08, 0));
       grupo.quaternion.copy(initialQuat);
 
       let meshStlActual = null;
