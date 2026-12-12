@@ -5,7 +5,7 @@
 //  - nombre:      nombre visible
 //  - categoria:   debe ser una de las CATEGORIAS (abajo)
 //  - precio:      número, sin puntos ni signo $  (0 = "consultar")
-//  - material:    PLA, PETG, Resina, etc.
+//  - material:    PLA, PETG, etc.
 //  - medidas:     texto libre
 //  - descripcion: texto libre
 //  - imagen:      ruta a una foto (ej: "img/maqueta.jpg"). Si la dejás
@@ -35,7 +35,7 @@ const CATEGORIAS = [
 
 const PRODUCTOS = [
   { nombre: "Maqueta de volumen", categoria: "maquetas", precio: 35000, material: "PLA blanco", medidas: "Escala 1:200 / 1:500", descripcion: "Volumetría para representación de proyectos y entregas. Precio desde.", imagen: "", destacado: true },
-  { nombre: "Maqueta de vivienda detallada", categoria: "maquetas", precio: 85000, material: "PLA / Resina", medidas: "Escala 1:100", descripcion: "Maqueta con aberturas, escaleras y detalles de fachada. Precio desde.", imagen: "", destacado: true },
+  { nombre: "Maqueta de vivienda detallada", categoria: "maquetas", precio: 85000, material: "PLA / PETG", medidas: "Escala 1:100", descripcion: "Maqueta con aberturas, escaleras y detalles de fachada. Precio desde.", imagen: "", destacado: true },
   { nombre: "Árboles y equipamiento para maqueta", categoria: "maquetas", precio: 6000, material: "PLA", medidas: "Pack x10", descripcion: "Vegetación, mobiliario y figuras humanas a escala.", imagen: "", destacado: false },
   { nombre: "Celosía modular", categoria: "elementos arquitectónicos", precio: 4500, material: "PETG", medidas: "15 x 15 cm por módulo", descripcion: "Módulo para armar separadores y celosías decorativas. Precio por unidad.", imagen: "", destacado: false },
   { nombre: "Moldura a medida", categoria: "elementos arquitectónicos", precio: 0, material: "PETG", medidas: "Según proyecto", descripcion: "Reproducción de molduras, ornamentos y piezas de restauración.", imagen: "", destacado: false },
@@ -44,7 +44,7 @@ const PRODUCTOS = [
   { nombre: "Jarrón espiral", categoria: "decoración y diseño", precio: 11000, material: "PLA", medidas: "10 x 10 x 22 cm", descripcion: "Jarrón decorativo con superficie torsionada.", imagen: "", destacado: false },
   { nombre: "Organizador de escritorio", categoria: "funcionales y accesorios", precio: 13000, material: "PETG", medidas: "20 x 10 x 9 cm", descripcion: "Compartimentos para lápices, escalímetro y accesorios.", imagen: "", destacado: false },
   { nombre: "Soporte para celular", categoria: "funcionales y accesorios", precio: 6500, material: "PLA", medidas: "8 x 10 cm", descripcion: "Soporte estable con ángulo de lectura cómodo.", imagen: "", destacado: false },
-  { nombre: "Prototipo de producto", categoria: "prototipos a medida", precio: 0, material: "PLA / PETG / Resina", medidas: "Según diseño", descripcion: "Desarrollo de piezas a medida, de una unidad a series cortas.", imagen: "", destacado: true },
+  { nombre: "Prototipo de producto", categoria: "prototipos a medida", precio: 0, material: "PLA / PETG", medidas: "Según diseño", descripcion: "Desarrollo de piezas a medida, de una unidad a series cortas.", imagen: "", destacado: true },
   { nombre: "Repuesto a medida", categoria: "prototipos a medida", precio: 5000, material: "PETG", medidas: "Según pieza", descripcion: "Reproducción de piezas rotas o discontinuadas. Precio desde.", imagen: "", destacado: false },
 ];
 

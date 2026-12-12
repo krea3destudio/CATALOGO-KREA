@@ -3,7 +3,13 @@
   const formatoPrecio = new Intl.NumberFormat("es-AR", {
     style: "currency", currency: NEGOCIO.moneda, maximumFractionDigits: 0,
   });
-  const precioTexto = (p) => (p.precio > 0 ? formatoPrecio.format(p.precio) : "consultar");
+  const precioHTML = (p) => {
+    if (!(p.precio > 0)) return "consultar";
+    const monto = formatoPrecio.format(p.precio);
+    return p.categoria === "maquetas"
+      ? `<span class="precio-desde">DESDE</span> ${monto}`
+      : monto;
+  };
 
   const estado = { categoria: "todos", busqueda: "", orden: "destacados" };
 
@@ -79,7 +85,7 @@
           <span class="cat">${escapar(p.categoria)}</span>
           <h3>${escapar(p.nombre)}</h3>
           <span class="material">${escapar(p.material)}</span>
-          <span class="precio">${precioTexto(p)}</span>
+          <span class="precio">${precioHTML(p)}</span>
         </div>
       </article>`).join("");
     if (typeof observarProductos === "function") observarProductos();
@@ -99,7 +105,7 @@
             <dt>medidas</dt><dd>${escapar(p.medidas)}</dd>
           </dl>
           <div class="detalle-pie">
-            <span class="precio">${precioTexto(p)}</span>
+            <span class="precio">${precioHTML(p)}</span>
             <a class="combo-accion" href="${escapar(linkDmProducto(p.nombre))}" target="_blank" rel="noopener noreferrer">consultar →</a>
           </div>
         </div>
@@ -461,7 +467,6 @@
     const acabados = {
       PLA: { roughness: 0.78, metalness: 0.04 },
       PETG: { roughness: 0.34, metalness: 0.14 },
-      Resina: { roughness: 0.12, metalness: 0.22 },
     };
 
     function actualizarEnlacePedido() {
