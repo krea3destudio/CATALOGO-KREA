@@ -573,7 +573,8 @@ main.contenedor {
 .imagen .texto-placeholder {
   font-weight: 700; font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.05;
 }
-.imagen .firma { position: absolute; top: 16px; right: 18px; font-size: .75rem; font-weight: 700; opacity: .82; }
+.imagen .firma { position: absolute; top: 16px; right: 18px; z-index: 1; font-size: .75rem; font-weight: 700; opacity: .82; }
+.imagen.con-foto .firma { color: #F4EFE6; opacity: .9; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
 .etiqueta {
   position: absolute; top: 14px; left: 14px; z-index: 1;
   background: var(--tinta); color: var(--crema); font-size: .72rem; font-weight: 700;

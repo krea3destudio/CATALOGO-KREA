@@ -34,6 +34,7 @@ const CATEGORIAS = [
 ];
 
 const PRODUCTOS = [
+  { nombre: "Snoopy Navideño", categoria: "decoración y diseño", precio: 7150, material: "PLA", medidas: "11 cm de alto aprox.", descripcion: "Figura navideña articulada/decorativa de Snoopy con gorro de Santa Claus y bufanda roja. Impreso en 3D en PLA biodegradable multicolor con acabado detallado y textura suave de impresión. Ideal para decorar tu escritorio, repisa o regalar en estas fiestas. Medidas aprox: 11 cm de alto.", imagen: "img/snoopy-navideno.jpg", destacado: true },
   { nombre: "Maqueta de volumen", categoria: "maquetas", precio: 35000, material: "PLA blanco", medidas: "Escala 1:200 / 1:500", descripcion: "Volumetría para representación de proyectos y entregas. Precio desde.", imagen: "", destacado: true },
   { nombre: "Maqueta de vivienda detallada", categoria: "maquetas", precio: 85000, material: "PLA / PETG", medidas: "Escala 1:100", descripcion: "Maqueta con aberturas, escaleras y detalles de fachada. Precio desde.", imagen: "", destacado: true },
   { nombre: "Árboles y equipamiento para maqueta", categoria: "maquetas", precio: 6000, material: "PLA", medidas: "Pack x10", descripcion: "Vegetación, mobiliario y figuras humanas a escala.", imagen: "", destacado: false },

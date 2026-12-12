@@ -44,10 +44,11 @@
 
   function imagenHTML(p, i) {
     const alt = i % 2 === 1 ? " alt" : "";
+    const conFoto = p.imagen ? " con-foto" : "";
     const contenido = p.imagen
-      ? `<img src="${escapar(p.imagen)}" alt="${escapar(p.nombre)}" loading="lazy">`
+      ? `<img src="${escapar(p.imagen)}" alt="${escapar(p.nombre)}" loading="lazy"><span class="firma">krea3d</span>`
       : `<span class="firma">krea3d</span><span class="texto-placeholder">${escapar(p.nombre.toLowerCase())}</span>`;
-    return `<div class="imagen${alt}">${contenido}${p.destacado ? '<span class="etiqueta">destacado</span>' : ""}</div>`;
+    return `<div class="imagen${alt}${conFoto}">${contenido}${p.destacado ? '<span class="etiqueta">destacado</span>' : ""}</div>`;
   }
 
   function renderCategorias() {
