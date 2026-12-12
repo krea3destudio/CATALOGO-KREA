@@ -208,8 +208,8 @@
 
     // Sección "quiénes somos"
     registrarCapa($("#quienes-somos .quienes-bajada"), 60);
-    document.querySelectorAll(".equipo-pill").forEach((pill, i) => {
-      registrarCapa(pill, (i % 4) * 70);
+    document.querySelectorAll(".equipo-card").forEach((card, i) => {
+      registrarCapa(card, (i % 4) * 70);
     });
 
     observarProductos();
