@@ -26,6 +26,7 @@ const NEGOCIO = {
 };
 
 const CATEGORIAS = [
+  "especial navidad",
   "maquetas",
   "elementos arquitectónicos",
   "decoración y diseño",
@@ -34,10 +35,10 @@ const CATEGORIAS = [
 ];
 
 const PRODUCTOS = [
-  { nombre: "Snoopy Navideño", categoria: "decoración y diseño", precio: 7150, material: "PLA", medidas: "11 cm de alto aprox.", descripcion: "Figura navideña articulada/decorativa de Snoopy con gorro de Santa Claus y bufanda roja. Impreso en 3D en PLA biodegradable multicolor con acabado detallado y textura suave de impresión. Ideal para decorar tu escritorio, repisa o regalar en estas fiestas. Medidas aprox: 11 cm de alto.", imagen: "img/snoopy-navideno.jpg", destacado: true },
-  { nombre: "Maqueta de volumen", categoria: "maquetas", precio: 35000, material: "PLA blanco", medidas: "Escala 1:200 / 1:500", descripcion: "Volumetría para representación de proyectos y entregas. Precio desde.", imagen: "", destacado: true },
-  { nombre: "Maqueta de vivienda detallada", categoria: "maquetas", precio: 85000, material: "PLA / PETG", medidas: "Escala 1:100", descripcion: "Maqueta con aberturas, escaleras y detalles de fachada. Precio desde.", imagen: "", destacado: true },
-  { nombre: "Árboles y equipamiento para maqueta", categoria: "maquetas", precio: 6000, material: "PLA", medidas: "Pack x10", descripcion: "Vegetación, mobiliario y figuras humanas a escala.", imagen: "", destacado: false },
+  { nombre: "Snoopy Navideño", categoria: "especial navidad", precio: 7150, material: "PLA", medidas: "11 cm de alto aprox.", descripcion: "Figura navideña articulada/decorativa de Snoopy con gorro de Santa Claus y bufanda roja. Impreso en 3D en PLA biodegradable multicolor con acabado detallado y textura suave de impresión. Ideal para decorar tu escritorio, repisa o regalar en estas fiestas. Medidas aprox: 11 cm de alto.", imagen: "img/snoopy-navideno.jpg", destacado: true },
+  { nombre: "Maqueta de volumen", categoria: "maquetas", precio: 0, material: "PLA blanco", medidas: "Escala 1:200 / 1:500", descripcion: "Volumetría para representación de proyectos y entregas.", imagen: "", destacado: true },
+  { nombre: "Maqueta de vivienda detallada", categoria: "maquetas", precio: 0, material: "PLA / PETG", medidas: "Escala 1:100", descripcion: "Maqueta con aberturas, escaleras y detalles de fachada.", imagen: "", destacado: true },
+  { nombre: "Árboles y equipamiento para maqueta", categoria: "maquetas", precio: 0, material: "PLA", medidas: "Pack x10", descripcion: "Vegetación, mobiliario y figuras humanas a escala.", imagen: "", destacado: false },
   { nombre: "Celosía modular", categoria: "elementos arquitectónicos", precio: 4500, material: "PETG", medidas: "15 x 15 cm por módulo", descripcion: "Módulo para armar separadores y celosías decorativas. Precio por unidad.", imagen: "", destacado: false },
   { nombre: "Moldura a medida", categoria: "elementos arquitectónicos", precio: 0, material: "PETG", medidas: "Según proyecto", descripcion: "Reproducción de molduras, ornamentos y piezas de restauración.", imagen: "", destacado: false },
   { nombre: "Maceta geométrica", categoria: "decoración y diseño", precio: 8500, material: "PLA", medidas: "12 x 12 x 11 cm", descripcion: "Maceta low-poly con plato de drenaje.", imagen: "", destacado: true },
@@ -46,7 +47,7 @@ const PRODUCTOS = [
   { nombre: "Organizador de escritorio", categoria: "funcionales y accesorios", precio: 13000, material: "PETG", medidas: "20 x 10 x 9 cm", descripcion: "Compartimentos para lápices, escalímetro y accesorios.", imagen: "", destacado: false },
   { nombre: "Soporte para celular", categoria: "funcionales y accesorios", precio: 6500, material: "PLA", medidas: "8 x 10 cm", descripcion: "Soporte estable con ángulo de lectura cómodo.", imagen: "", destacado: false },
   { nombre: "Prototipo de producto", categoria: "prototipos a medida", precio: 0, material: "PLA / PETG", medidas: "Según diseño", descripcion: "Desarrollo de piezas a medida, de una unidad a series cortas.", imagen: "", destacado: true },
-  { nombre: "Repuesto a medida", categoria: "prototipos a medida", precio: 5000, material: "PETG", medidas: "Según pieza", descripcion: "Reproducción de piezas rotas o discontinuadas. Precio desde.", imagen: "", destacado: false },
+  { nombre: "Repuesto a medida", categoria: "prototipos a medida", precio: 0, material: "PETG", medidas: "Según pieza", descripcion: "Reproducción de piezas rotas o discontinuadas.", imagen: "", destacado: false },
 ];
 
 // =====================================================

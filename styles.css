@@ -522,6 +522,7 @@ main.contenedor {
   padding: 7px 16px; cursor: pointer; transition: .15s;
 }
 .chip:hover { border-color: var(--naranja); color: var(--naranja); }
+.chip-navidad { border-color: #D8522E; color: #D8522E; font-weight: 700; letter-spacing: 0.02em; }
 .chip.activo { background: var(--naranja); border-color: var(--naranja); color: var(--crema); }
 
 .contador { color: var(--suave); font-size: .9rem; margin-bottom: 14px; }

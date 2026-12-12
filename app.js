@@ -3,13 +3,7 @@
   const formatoPrecio = new Intl.NumberFormat("es-AR", {
     style: "currency", currency: NEGOCIO.moneda, maximumFractionDigits: 0,
   });
-  const precioHTML = (p) => {
-    if (!(p.precio > 0)) return "consultar";
-    const monto = formatoPrecio.format(p.precio);
-    return p.categoria === "maquetas"
-      ? `<span class="precio-desde">DESDE</span> ${monto}`
-      : monto;
-  };
+  const precioHTML = (p) => (p.precio > 0 ? formatoPrecio.format(p.precio) : "CONSULTAR");
 
   const estado = { categoria: "todos", busqueda: "", orden: "destacados" };
 
@@ -55,7 +49,10 @@
     const nombres = ["todos", ...CATEGORIAS];
     $("#categorias").innerHTML = nombres.map((c) => {
       const cant = c === "todos" ? PRODUCTOS.length : PRODUCTOS.filter((p) => p.categoria === c).length;
-      return `<button class="chip ${c === estado.categoria ? "activo" : ""}" data-cat="${escapar(c)}">${escapar(c)} (${cant})</button>`;
+      const esNavidad = c === "especial navidad";
+      const etiqueta = esNavidad ? "ESPECIAL NAVIDAD" : c;
+      const clases = `chip${esNavidad ? " chip-navidad" : ""}${c === estado.categoria ? " activo" : ""}`;
+      return `<button class="${clases}" data-cat="${escapar(c)}">${escapar(etiqueta)} (${cant})</button>`;
     }).join("");
   }
 
@@ -65,11 +62,20 @@
       (estado.categoria === "todos" || p.categoria === estado.categoria) &&
       (!q || [p.nombre, p.descripcion, p.material, p.categoria].join(" ").toLowerCase().includes(q))
     );
-    const precioOrden = (p) => (p.precio > 0 ? p.precio : Infinity); // "consultar" al final
     const ordenes = {
       "destacados": (a, b) => (b.destacado === true) - (a.destacado === true),
-      "precio-asc": (a, b) => precioOrden(a) - precioOrden(b),
-      "precio-desc": (a, b) => (b.precio || 0) - (a.precio || 0),
+      "precio-asc": (a, b) => {
+        if (a.precio <= 0 && b.precio <= 0) return 0;
+        if (a.precio <= 0) return 1;
+        if (b.precio <= 0) return -1;
+        return a.precio - b.precio;
+      },
+      "precio-desc": (a, b) => {
+        if (a.precio <= 0 && b.precio <= 0) return 0;
+        if (a.precio <= 0) return 1;
+        if (b.precio <= 0) return -1;
+        return b.precio - a.precio;
+      },
       "nombre": (a, b) => a.nombre.localeCompare(b.nombre, "es"),
     };
     return lista.sort(ordenes[estado.orden]);
