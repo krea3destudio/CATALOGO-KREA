@@ -569,13 +569,14 @@ main.contenedor {
   background: var(--naranja); color: var(--hueso);
 }
 .imagen.alt { background: var(--crema-2); color: #1A1A1A; }
-.imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .35s ease; }
 .producto:hover .imagen img { transform: scale(1.03); }
 .imagen .texto-placeholder {
   font-weight: 700; font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.05;
 }
 .imagen .firma { position: absolute; top: 16px; right: 18px; z-index: 1; font-size: .75rem; font-weight: 700; opacity: .82; }
 .imagen.con-foto .firma { color: #F4EFE6; opacity: .9; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.imagen.con-foto.fondo-claro .firma { color: rgba(17, 17, 17, 0.75); opacity: 1; text-shadow: none; }
 .etiqueta {
   position: absolute; top: 14px; left: 14px; z-index: 1;
   background: var(--tinta); color: var(--crema); font-size: .72rem; font-weight: 700;
