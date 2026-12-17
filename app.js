@@ -497,6 +497,276 @@
     return geometry;
   }
 
+  // Parser de archivos .3MF (con soporte multicolor: basematerials, colorgroup, sub-modelos y Bambu/OrcaSlicer)
+  function parseColorHex3MF(hexStr) {
+    if (!hexStr || typeof hexStr !== "string") return null;
+    const clean = hexStr.trim().replace(/^#/, "");
+    if (clean.length < 6) return null;
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return null;
+    return [r, g, b];
+  }
+
+  function parseTransform3MF(str) {
+    const mat = new THREE.Matrix4();
+    if (!str) return mat;
+    const n = str.trim().split(/\s+/).map(Number);
+    if (n.length !== 12 || n.some(Number.isNaN)) return mat;
+    // 3MF affine matrix (4x3 row-major) -> Three.js Matrix4 (set takes row-major)
+    mat.set(
+      n[0], n[3], n[6], n[9],
+      n[1], n[4], n[7], n[10],
+      n[2], n[5], n[8], n[11],
+      0, 0, 0, 1
+    );
+    return mat;
+  }
+
+  function parse3MF(buffer, fallbackHex) {
+    if (typeof fflate === "undefined" || !fflate.unzipSync) {
+      throw new Error("Descompresor 3MF no disponible");
+    }
+    const zip = fflate.unzipSync(new Uint8Array(buffer));
+    const decoder = new TextDecoder("utf-8");
+
+    // Mapa normalizado de rutas en minúsculas -> Uint8Array
+    const archivos = {};
+    Object.keys(zip).forEach((k) => {
+      archivos[k.replace(/^\/+/, "").toLowerCase()] = zip[k];
+    });
+
+    // 1) Leer colores de filamento de Bambu Studio / OrcaSlicer si existen
+    let filamentColors = [];
+    const projCfg = archivos["metadata/project_settings.config"];
+    if (projCfg) {
+      try {
+        const json = JSON.parse(decoder.decode(projCfg));
+        if (Array.isArray(json.filament_colour)) {
+          filamentColors = json.filament_colour.map(parseColorHex3MF);
+        }
+      } catch (_) {}
+    }
+
+    const extruderByObjPart = new Map();
+    const modelCfg = archivos["metadata/model_settings.config"];
+    if (modelCfg) {
+      try {
+        const xmlCfg = new DOMParser().parseFromString(decoder.decode(modelCfg), "application/xml");
+        xmlCfg.querySelectorAll("object").forEach((objEl) => {
+          const oid = objEl.getAttribute("id");
+          let objExt = null;
+          objEl.querySelectorAll(":scope > metadata[key='extruder']").forEach((m) => {
+            objExt = parseInt(m.getAttribute("value"), 10);
+          });
+          if (oid && objExt) extruderByObjPart.set(oid, objExt);
+          objEl.querySelectorAll("part").forEach((partEl) => {
+            const pid = partEl.getAttribute("id");
+            let pExt = objExt;
+            partEl.querySelectorAll("metadata[key='extruder']").forEach((m) => {
+              pExt = parseInt(m.getAttribute("value"), 10);
+            });
+            if (pid && pExt) extruderByObjPart.set(pid, pExt);
+          });
+        });
+      } catch (_) {}
+    }
+
+    const defaultRgb = parseColorHex3MF(fallbackHex) || [0.85, 0.32, 0.18];
+    const parsedModels = new Map();
+
+    function cargarModeloXml(rutaRel) {
+      const key = rutaRel.replace(/^\/+/, "").toLowerCase();
+      if (parsedModels.has(key)) return parsedModels.get(key);
+      const raw = archivos[key];
+      if (!raw) return null;
+
+      const xml = new DOMParser().parseFromString(decoder.decode(raw), "application/xml");
+      const palettes = new Map();
+      const objects = new Map();
+
+      // Paletas: basematerials y colorgroup (con o sin prefijo namespace)
+      const allElems = xml.getElementsByTagName("*");
+      for (let i = 0; i < allElems.length; i++) {
+        const el = allElems[i];
+        const ln = (el.localName || el.tagName).toLowerCase();
+        if (ln === "basematerials") {
+          const pid = el.getAttribute("id");
+          const list = [];
+          for (let c = 0; c < el.children.length; c++) {
+            const ch = el.children[c];
+            if ((ch.localName || ch.tagName).toLowerCase() === "base") {
+              list.push(parseColorHex3MF(ch.getAttribute("displaycolor")));
+            }
+          }
+          if (pid) palettes.set(pid, list);
+        } else if (ln === "colorgroup") {
+          const pid = el.getAttribute("id");
+          const list = [];
+          for (let c = 0; c < el.children.length; c++) {
+            const ch = el.children[c];
+            if ((ch.localName || ch.tagName).toLowerCase() === "color") {
+              list.push(parseColorHex3MF(ch.getAttribute("color")));
+            }
+          }
+          if (pid) palettes.set(pid, list);
+        } else if (ln === "object") {
+          const oid = el.getAttribute("id");
+          if (oid) objects.set(oid, el);
+        }
+      }
+
+      const info = { xml, palettes, objects };
+      parsedModels.set(key, info);
+      return info;
+    }
+
+    // Buscar archivo principal .model
+    let mainModelPath = "3d/3dmodel.model";
+    if (!archivos[mainModelPath]) {
+      const found = Object.keys(archivos).find((k) => k.endsWith(".model"));
+      if (!found) throw new Error("No se encontró geometría .model dentro del 3MF");
+      mainModelPath = found;
+    }
+
+    const mainModel = cargarModeloXml(mainModelPath);
+    const positions = [];
+    const colors = [];
+    let tieneColoresPropios = false;
+    const vTmp = new THREE.Vector3();
+
+    function resolverColor(palettes, pid, pindex, fallbackRgb) {
+      if (pid != null && pindex != null && palettes.has(pid)) {
+        const arr = palettes.get(pid);
+        const rgb = arr[Number(pindex)];
+        if (rgb) {
+          tieneColoresPropios = true;
+          return rgb;
+        }
+      }
+      return fallbackRgb;
+    }
+
+    function procesarObjeto(modelInfo, objectId, matrizAcum, inheritedRgb) {
+      if (!modelInfo || !modelInfo.objects.has(objectId)) return;
+      const objEl = modelInfo.objects.get(objectId);
+
+      // Color por objeto (pid/pindex o extrusor de Bambu/OrcaSlicer)
+      let objRgb = inheritedRgb;
+      const objPid = objEl.getAttribute("pid");
+      const objPidx = objEl.getAttribute("pindex");
+      if (objPid && objPidx != null) {
+        objRgb = resolverColor(modelInfo.palettes, objPid, objPidx, objRgb);
+      } else if (extruderByObjPart.has(objectId)) {
+        const extIdx = extruderByObjPart.get(objectId) - 1;
+        if (filamentColors[extIdx]) {
+          objRgb = filamentColors[extIdx];
+          tieneColoresPropios = true;
+        }
+      }
+
+      // Buscar <mesh> o <components> hijos
+      for (let i = 0; i < objEl.children.length; i++) {
+        const ch = objEl.children[i];
+        const ln = (ch.localName || ch.tagName).toLowerCase();
+        if (ln === "mesh") {
+          const verts = [];
+          let trisEl = null;
+          for (let m = 0; m < ch.children.length; m++) {
+            const sub = ch.children[m];
+            const sln = (sub.localName || sub.tagName).toLowerCase();
+            if (sln === "vertices") {
+              for (let vi = 0; vi < sub.children.length; vi++) {
+                const ve = sub.children[vi];
+                verts.push(
+                  parseFloat(ve.getAttribute("x")) || 0,
+                  parseFloat(ve.getAttribute("y")) || 0,
+                  parseFloat(ve.getAttribute("z")) || 0
+                );
+              }
+            } else if (sln === "triangles") {
+              trisEl = sub;
+            }
+          }
+          if (!trisEl || verts.length < 9) continue;
+
+          for (let ti = 0; ti < trisEl.children.length; ti++) {
+            const te = trisEl.children[ti];
+            const i1 = parseInt(te.getAttribute("v1"), 10);
+            const i2 = parseInt(te.getAttribute("v2"), 10);
+            const i3 = parseInt(te.getAttribute("v3"), 10);
+            if (Number.isNaN(i1) || Number.isNaN(i2) || Number.isNaN(i3)) continue;
+
+            const tPid = te.getAttribute("pid") || objPid;
+            const p1 = te.getAttribute("p1");
+            const p2 = te.getAttribute("p2");
+            const p3 = te.getAttribute("p3");
+
+            const c1 = resolverColor(modelInfo.palettes, tPid, p1 != null ? p1 : objPidx, objRgb);
+            const c2 = resolverColor(modelInfo.palettes, tPid, p2 != null ? p2 : (p1 != null ? p1 : objPidx), objRgb);
+            const c3 = resolverColor(modelInfo.palettes, tPid, p3 != null ? p3 : (p1 != null ? p1 : objPidx), objRgb);
+
+            const idxs = [i1, i2, i3];
+            const cols = [c1, c2, c3];
+            for (let k = 0; k < 3; k++) {
+              const b = idxs[k] * 3;
+              vTmp.set(verts[b], verts[b + 1], verts[b + 2]).applyMatrix4(matrizAcum);
+              positions.push(vTmp.x, vTmp.y, vTmp.z);
+              colors.push(cols[k][0], cols[k][1], cols[k][2]);
+            }
+          }
+        } else if (ln === "components") {
+          for (let ci = 0; ci < ch.children.length; ci++) {
+            const comp = ch.children[ci];
+            if ((comp.localName || comp.tagName).toLowerCase() !== "component") continue;
+            const cid = comp.getAttribute("objectid");
+            const cPath = comp.getAttribute("p:path") || comp.getAttribute("path");
+            const cMat = parseTransform3MF(comp.getAttribute("transform"));
+            const nextMat = new THREE.Matrix4().multiplyMatrices(matrizAcum, cMat);
+            const targetModel = cPath ? cargarModeloXml(cPath) : modelInfo;
+            procesarObjeto(targetModel, cid, nextMat, objRgb);
+          }
+        }
+      }
+    }
+
+    // Recorrer <build><item .../></build>
+    const buildItems = [];
+    const allMain = mainModel.xml.getElementsByTagName("*");
+    for (let i = 0; i < allMain.length; i++) {
+      if ((allMain[i].localName || allMain[i].tagName).toLowerCase() === "item") {
+        buildItems.push(allMain[i]);
+      }
+    }
+
+    if (buildItems.length > 0) {
+      buildItems.forEach((item) => {
+        const oid = item.getAttribute("objectid");
+        const mat = parseTransform3MF(item.getAttribute("transform"));
+        procesarObjeto(mainModel, oid, mat, defaultRgb);
+      });
+    } else {
+      mainModel.objects.forEach((_, oid) => {
+        procesarObjeto(mainModel, oid, new THREE.Matrix4(), defaultRgb);
+      });
+    }
+
+    if (positions.length < 9) throw new Error("3MF sin triángulos válidos");
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    if (tieneColoresPropios) {
+      geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    }
+    // 3MF usa Z hacia arriba -> rotamos -90° en X para que quede derecho en Three.js (Y hacia arriba)
+    geometry.rotateX(-Math.PI / 2);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+
+    return { geometry, tieneColoresPropios };
+  }
+
   // Mini Configurador 3D interactivo (Three.js + carga de .STL + enlace dinámico a Instagram DM)
   function iniciarConfigurador3D() {
     const visorEl = $("#visor-3d");
@@ -535,12 +805,14 @@
 
     // Three.js scene
     let matPieza = null;
+    let matMulticolor = null;
     let targetColor = null;
     let targetRoughness = acabados.PLA.roughness;
     let targetMetalness = acabados.PLA.metalness;
     let targetScale = 1;
-    let cargarModeloStl = null;
+    let cargarModeloUsuario = null;
     let restaurarModeloDemo = null;
+    let aplicarColorOverride = null;
 
     if (typeof THREE !== "undefined") {
       const scene = new THREE.Scene();
@@ -592,10 +864,15 @@
       suelo.receiveShadow = true;
       scene.add(suelo);
 
-      // Material dinámico compartido entre el modelo de prueba y el STL del usuario
+      // Materiales dinámicos (monocolor y multicolor para .3MF con colores embebidos)
       targetColor = new THREE.Color(cfg.hex);
       matPieza = new THREE.MeshStandardMaterial({
         color: targetColor.clone(),
+        roughness: targetRoughness,
+        metalness: targetMetalness,
+      });
+      matMulticolor = new THREE.MeshStandardMaterial({
+        vertexColors: true,
         roughness: targetRoughness,
         metalness: targetMetalness,
       });
@@ -697,8 +974,18 @@
       let meshStlActual = null;
       let centrando = false;
 
-      cargarModeloStl = (arrayBuffer) => {
-        const geometry = parseSTL(arrayBuffer);
+      cargarModeloUsuario = (arrayBuffer, ext) => {
+        let geometry;
+        let usarMulticolor = false;
+
+        if (ext === "3mf") {
+          const res3mf = parse3MF(arrayBuffer, cfg.hex);
+          geometry = res3mf.geometry;
+          usarMulticolor = res3mf.tieneColoresPropios;
+        } else {
+          geometry = parseSTL(arrayBuffer);
+        }
+
         geometry.center();
         geometry.computeBoundingBox();
 
@@ -713,12 +1000,20 @@
         }
         modeloDemo.visible = false;
 
-        meshStlActual = new THREE.Mesh(geometry, matPieza);
+        meshStlActual = new THREE.Mesh(geometry, usarMulticolor ? matMulticolor : matPieza);
         meshStlActual.scale.setScalar(escalaBase);
         meshStlActual.position.set(0, 0, 0);
         meshStlActual.castShadow = true;
         meshStlActual.receiveShadow = true;
         grupo.add(meshStlActual);
+
+        return usarMulticolor;
+      };
+
+      aplicarColorOverride = () => {
+        if (meshStlActual && meshStlActual.material === matMulticolor) {
+          meshStlActual.material = matPieza;
+        }
       };
 
       restaurarModeloDemo = () => {
@@ -860,31 +1155,39 @@
         matPieza.color.lerp(targetColor, 0.12);
         matPieza.roughness += (targetRoughness - matPieza.roughness) * 0.12;
         matPieza.metalness += (targetMetalness - matPieza.metalness) * 0.12;
+        if (matMulticolor) {
+          matMulticolor.roughness = matPieza.roughness;
+          matMulticolor.metalness = matPieza.metalness;
+        }
 
         renderer.render(scene, camera);
       }
       animar();
     }
 
-    // Manejo de carga y Drag & Drop de archivos .STL
-    function procesarArchivoSTL(file) {
+    // Manejo de carga y Drag & Drop de archivos .STL y .3MF
+    function procesarArchivo3D(file) {
       if (!file) return;
-      if (!file.name.toLowerCase().endsWith(".stl")) {
-        mostrarToast("Subí un archivo en formato .STL válido.");
+      const lower = file.name.toLowerCase();
+      const ext = lower.endsWith(".3mf") ? "3mf" : (lower.endsWith(".stl") ? "stl" : "");
+      if (!ext) {
+        mostrarToast("Subí un archivo en formato .STL o .3MF válido.");
         return;
       }
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          if (cargarModeloStl) cargarModeloStl(reader.result);
+          const conColores = cargarModeloUsuario ? cargarModeloUsuario(reader.result, ext) : false;
           cfg.archivoStl = file.name;
           if (stlNombre) stlNombre.textContent = `✓ ${file.name}`;
           if (stlPrompt) stlPrompt.hidden = true;
           if (stlEstado) stlEstado.hidden = false;
           actualizarEnlacePedido();
-          mostrarToast(`✓ Modelo cargado: ${file.name}`);
+          mostrarToast(conColores
+            ? `✓ Modelo 3MF cargado con sus colores: ${file.name}`
+            : `✓ Modelo cargado: ${file.name}`);
         } catch (_) {
-          mostrarToast("No pudimos leer ese .STL. Probá con otro archivo.");
+          mostrarToast("No pudimos leer ese archivo 3D. Probá con otro .STL o .3MF.");
         }
       };
       reader.readAsArrayBuffer(file);
@@ -903,7 +1206,7 @@
       });
       stlInput.addEventListener("change", (e) => {
         if (e.target.files && e.target.files[0]) {
-          procesarArchivoSTL(e.target.files[0]);
+          procesarArchivo3D(e.target.files[0]);
           stlInput.value = "";
         }
       });
@@ -940,7 +1243,7 @@
       });
       zona.addEventListener("drop", (e) => {
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) procesarArchivoSTL(file);
+        if (file) procesarArchivo3D(file);
       });
     });
 
@@ -971,6 +1274,7 @@
         cfg.hex = btn.dataset.hex;
         if (colorNombreEl) colorNombreEl.textContent = cfg.color;
         if (targetColor) targetColor.set(cfg.hex);
+        if (aplicarColorOverride) aplicarColorOverride();
         actualizarEnlacePedido();
       });
     }
