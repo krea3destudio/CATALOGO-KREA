@@ -524,6 +524,37 @@
     return mat;
   }
 
+  // Decodificador de atributo paint_color de Bambu Studio / OrcaSlicer / PrusaSlicer -> índice 1-based de extrusor
+  function decodePaintColorExtruder(hexStr) {
+    if (!hexStr || typeof hexStr !== "string") return 0;
+    const s = hexStr.trim();
+    if (!s) return 0;
+    // En formato Prusa/Bambu cada carácter hex es un nibble (4 bits) leído de derecha a izquierda en el árbol de subdivisión
+    // Para un triángulo pintado entero (sin subdivisión): bits bajos = 00, bits altos = 01 (ext 1), 10 (ext 2), 11 (ext >= 3 -> nibble siguiente + 3)
+    const nibbles = [];
+    for (let i = s.length - 1; i >= 0; i--) {
+      const v = parseInt(s[i], 16);
+      if (!Number.isNaN(v)) nibbles.push(v);
+    }
+    if (!nibbles.length) return 0;
+
+    // Recorremos el primer nodo hoja del árbol MMU para obtener el color dominante del triángulo
+    let idx = 0;
+    for (let guard = 0; guard < 16 && idx < nibbles.length; guard++) {
+      const n = nibbles[idx++];
+      const splitSides = n & 3;
+      if (splitSides === 0) {
+        const state = (n >> 2) & 3;
+        if (state === 0) return 0; // sin pintar (usa color del objeto)
+        if (state < 3) return state; // extrusor 1 o 2
+        if (idx < nibbles.length) return nibbles[idx] + 3; // extrusor 3..18
+        return 3;
+      }
+      // Si está subdividido, el siguiente nibble pertenece al primer sub-triángulo (continuamos el bucle)
+    }
+    return 0;
+  }
+
   function parse3MF(buffer, fallbackHex) {
     if (typeof fflate === "undefined" || !fflate.unzipSync) {
       throw new Error("Descompresor 3MF no disponible");
@@ -537,43 +568,96 @@
       archivos[k.replace(/^\/+/, "").toLowerCase()] = zip[k];
     });
 
-    // 1) Leer colores de filamento de Bambu Studio / OrcaSlicer si existen
+    // 1) Leer paleta de colores de filamentos desde Bambu Studio / OrcaSlicer / PrusaSlicer
     let filamentColors = [];
     const projCfg = archivos["metadata/project_settings.config"];
     if (projCfg) {
       try {
         const json = JSON.parse(decoder.decode(projCfg));
-        if (Array.isArray(json.filament_colour)) {
-          filamentColors = json.filament_colour.map(parseColorHex3MF);
+        const arr = json.filament_colour || json.filament_color;
+        if (Array.isArray(arr)) {
+          filamentColors = arr.map(parseColorHex3MF);
         }
       } catch (_) {}
     }
 
-    const extruderByObjPart = new Map();
+    // Respaldo: Metadata/slice_info.config (<filament id="1" color="#RRGGBB" />) muy común en MakerWorld / Bambu
+    const sliceCfg = archivos["metadata/slice_info.config"];
+    if (sliceCfg) {
+      try {
+        const xmlSlice = new DOMParser().parseFromString(decoder.decode(sliceCfg), "application/xml");
+        const filElems = xmlSlice.getElementsByTagName("filament");
+        for (let i = 0; i < filElems.length; i++) {
+          const fe = filElems[i];
+          const fid = parseInt(fe.getAttribute("id"), 10);
+          const rgb = parseColorHex3MF(fe.getAttribute("color"));
+          if (fid > 0 && rgb && !filamentColors[fid - 1]) {
+            filamentColors[fid - 1] = rgb;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Respaldo adicional: Metadata/filament_settings_*.config
+    Object.keys(archivos).forEach((k) => {
+      const m = k.match(/^metadata\/filament_settings_(\d+)\.config$/);
+      if (!m) return;
+      const idx = parseInt(m[1], 10) - 1;
+      if (idx >= 0 && !filamentColors[idx]) {
+        try {
+          const json = JSON.parse(decoder.decode(archivos[k]));
+          const arr = json.filament_colour || json.filament_color;
+          const val = Array.isArray(arr) ? arr[0] : arr;
+          const rgb = parseColorHex3MF(val);
+          if (rgb) filamentColors[idx] = rgb;
+        } catch (_) {}
+      }
+    });
+
+    // 2) Leer asignación de extrusor por objeto y por parte desde Metadata/model_settings.config (sin :scope)
+    const extruderByKey = new Map();
     const modelCfg = archivos["metadata/model_settings.config"];
     if (modelCfg) {
       try {
         const xmlCfg = new DOMParser().parseFromString(decoder.decode(modelCfg), "application/xml");
-        xmlCfg.querySelectorAll("object").forEach((objEl) => {
+        const objElems = xmlCfg.getElementsByTagName("object");
+        for (let i = 0; i < objElems.length; i++) {
+          const objEl = objElems[i];
           const oid = objEl.getAttribute("id");
-          let objExt = null;
-          objEl.querySelectorAll(":scope > metadata[key='extruder']").forEach((m) => {
-            objExt = parseInt(m.getAttribute("value"), 10);
-          });
-          if (oid && objExt) extruderByObjPart.set(oid, objExt);
-          objEl.querySelectorAll("part").forEach((partEl) => {
-            const pid = partEl.getAttribute("id");
+          let objExt = 0;
+          for (let c = 0; c < objEl.children.length; c++) {
+            const ch = objEl.children[c];
+            const ln = (ch.localName || ch.tagName).toLowerCase();
+            if (ln === "metadata" && ch.getAttribute("key") === "extruder") {
+              objExt = parseInt(ch.getAttribute("value"), 10) || 0;
+            }
+          }
+          if (oid && objExt) extruderByKey.set(`obj:${oid}`, objExt);
+
+          for (let c = 0; c < objEl.children.length; c++) {
+            const ch = objEl.children[c];
+            if ((ch.localName || ch.tagName).toLowerCase() !== "part") continue;
+            const pid = ch.getAttribute("id");
             let pExt = objExt;
-            partEl.querySelectorAll("metadata[key='extruder']").forEach((m) => {
-              pExt = parseInt(m.getAttribute("value"), 10);
-            });
-            if (pid && pExt) extruderByObjPart.set(pid, pExt);
-          });
-        });
+            for (let m = 0; m < ch.children.length; m++) {
+              const me = ch.children[m];
+              if ((me.localName || me.tagName).toLowerCase() === "metadata" && me.getAttribute("key") === "extruder") {
+                pExt = parseInt(me.getAttribute("value"), 10) || pExt;
+              }
+            }
+            if (oid && pid && pExt) {
+              extruderByKey.set(`${oid}:${pid}`, pExt);
+              if (!extruderByKey.has(`part:${pid}`)) extruderByKey.set(`part:${pid}`, pExt);
+            }
+          }
+        }
       } catch (_) {}
     }
 
-    const defaultRgb = parseColorHex3MF(fallbackHex) || [0.85, 0.32, 0.18];
+    const defaultRgb = (filamentColors[0]) || parseColorHex3MF(fallbackHex) || [0.85, 0.32, 0.18];
+    if (filamentColors[0]) {
+      // Si el archivo trae colores de filamento definidos, los usamos como base
+    }
     const parsedModels = new Map();
 
     function cargarModeloXml(rutaRel) {
@@ -586,7 +670,6 @@
       const palettes = new Map();
       const objects = new Map();
 
-      // Paletas: basematerials y colorgroup (con o sin prefijo namespace)
       const allElems = xml.getElementsByTagName("*");
       for (let i = 0; i < allElems.length; i++) {
         const el = allElems[i];
@@ -622,7 +705,6 @@
       return info;
     }
 
-    // Buscar archivo principal .model
     let mainModelPath = "3d/3dmodel.model";
     if (!archivos[mainModelPath]) {
       const found = Object.keys(archivos).find((k) => k.endsWith(".model"));
@@ -648,25 +730,34 @@
       return fallbackRgb;
     }
 
-    function procesarObjeto(modelInfo, objectId, matrizAcum, inheritedRgb) {
+    function obtenerColorExtrusor(extNum) {
+      if (extNum > 0 && filamentColors[extNum - 1]) {
+        tieneColoresPropios = true;
+        return filamentColors[extNum - 1];
+      }
+      return null;
+    }
+
+    function procesarObjeto(modelInfo, objectId, matrizAcum, inheritedRgb, parentObjId) {
       if (!modelInfo || !modelInfo.objects.has(objectId)) return;
       const objEl = modelInfo.objects.get(objectId);
 
-      // Color por objeto (pid/pindex o extrusor de Bambu/OrcaSlicer)
+      // Resolver color por objeto / parte (3MF estándar o Bambu/OrcaSlicer extruder)
       let objRgb = inheritedRgb;
       const objPid = objEl.getAttribute("pid");
       const objPidx = objEl.getAttribute("pindex");
       if (objPid && objPidx != null) {
         objRgb = resolverColor(modelInfo.palettes, objPid, objPidx, objRgb);
-      } else if (extruderByObjPart.has(objectId)) {
-        const extIdx = extruderByObjPart.get(objectId) - 1;
-        if (filamentColors[extIdx]) {
-          objRgb = filamentColors[extIdx];
-          tieneColoresPropios = true;
-        }
+      } else {
+        const extNum =
+          (parentObjId && extruderByKey.get(`${parentObjId}:${objectId}`)) ||
+          extruderByKey.get(`obj:${objectId}`) ||
+          extruderByKey.get(`part:${objectId}`) ||
+          0;
+        const extRgb = obtenerColorExtrusor(extNum);
+        if (extRgb) objRgb = extRgb;
       }
 
-      // Buscar <mesh> o <components> hijos
       for (let i = 0; i < objEl.children.length; i++) {
         const ch = objEl.children[i];
         const ln = (ch.localName || ch.tagName).toLowerCase();
@@ -698,14 +789,24 @@
             const i3 = parseInt(te.getAttribute("v3"), 10);
             if (Number.isNaN(i1) || Number.isNaN(i2) || Number.isNaN(i3)) continue;
 
+            // 1) Pintado por triángulo de Bambu Studio / OrcaSlicer / PrusaSlicer (paint_color)
+            const paintAttr = te.getAttribute("paint_color") || te.getAttribute("mmu_segmentation");
+            let triBaseRgb = objRgb;
+            if (paintAttr) {
+              const pExt = decodePaintColorExtruder(paintAttr);
+              const pRgb = obtenerColorExtrusor(pExt);
+              if (pRgb) triBaseRgb = pRgb;
+            }
+
+            // 2) Colores estándar 3MF por triángulo (pid / p1 / p2 / p3)
             const tPid = te.getAttribute("pid") || objPid;
             const p1 = te.getAttribute("p1");
             const p2 = te.getAttribute("p2");
             const p3 = te.getAttribute("p3");
 
-            const c1 = resolverColor(modelInfo.palettes, tPid, p1 != null ? p1 : objPidx, objRgb);
-            const c2 = resolverColor(modelInfo.palettes, tPid, p2 != null ? p2 : (p1 != null ? p1 : objPidx), objRgb);
-            const c3 = resolverColor(modelInfo.palettes, tPid, p3 != null ? p3 : (p1 != null ? p1 : objPidx), objRgb);
+            const c1 = resolverColor(modelInfo.palettes, tPid, p1 != null ? p1 : objPidx, triBaseRgb);
+            const c2 = resolverColor(modelInfo.palettes, tPid, p2 != null ? p2 : (p1 != null ? p1 : objPidx), triBaseRgb);
+            const c3 = resolverColor(modelInfo.palettes, tPid, p3 != null ? p3 : (p1 != null ? p1 : objPidx), triBaseRgb);
 
             const idxs = [i1, i2, i3];
             const cols = [c1, c2, c3];
@@ -721,17 +822,19 @@
             const comp = ch.children[ci];
             if ((comp.localName || comp.tagName).toLowerCase() !== "component") continue;
             const cid = comp.getAttribute("objectid");
-            const cPath = comp.getAttribute("p:path") || comp.getAttribute("path");
+            const cPath =
+              comp.getAttribute("p:path") ||
+              comp.getAttribute("path") ||
+              (comp.getAttributeNS && comp.getAttributeNS("http://schemas.microsoft.com/3dmanufacturing/production/2015/06", "path"));
             const cMat = parseTransform3MF(comp.getAttribute("transform"));
             const nextMat = new THREE.Matrix4().multiplyMatrices(matrizAcum, cMat);
             const targetModel = cPath ? cargarModeloXml(cPath) : modelInfo;
-            procesarObjeto(targetModel, cid, nextMat, objRgb);
+            procesarObjeto(targetModel, cid, nextMat, objRgb, objectId);
           }
         }
       }
     }
 
-    // Recorrer <build><item .../></build>
     const buildItems = [];
     const allMain = mainModel.xml.getElementsByTagName("*");
     for (let i = 0; i < allMain.length; i++) {
@@ -744,11 +847,11 @@
       buildItems.forEach((item) => {
         const oid = item.getAttribute("objectid");
         const mat = parseTransform3MF(item.getAttribute("transform"));
-        procesarObjeto(mainModel, oid, mat, defaultRgb);
+        procesarObjeto(mainModel, oid, mat, defaultRgb, null);
       });
     } else {
       mainModel.objects.forEach((_, oid) => {
-        procesarObjeto(mainModel, oid, new THREE.Matrix4(), defaultRgb);
+        procesarObjeto(mainModel, oid, new THREE.Matrix4(), defaultRgb, null);
       });
     }
 
