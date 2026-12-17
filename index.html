@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>catálogo | krea3d.estudio</title>
   <link rel="icon" type="image/png" href="img/logo-krea-navidad.png" />
-  <link rel="stylesheet" href="styles.css?v=52" />
+  <link rel="stylesheet" href="styles.css?v=53" />
 </head>
 <body class="intro-bloqueo">
   <div id="krea-intro" class="krea-intro" aria-hidden="true">
@@ -24,17 +24,23 @@
         <img src="img/logo-krea-navidad.png" alt="krea3d.estudio" class="navbar-logo" />
         <span>krea3d.estudio</span>
       </a>
-      <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <div id="navbar-links" class="navbar-links">
-        <a href="#inicio">Inicio</a>
-        <a href="#catalogo">Catálogo</a>
-        <a href="#especial-fiestas">Especial Fiestas <span class="nav-punto" aria-hidden="true">●</span></a>
-        <a href="#combos">Combos</a>
-        <a href="#pedidos-a-medida">Pedidos a medida</a>
-        <a href="#quienes-somos">Quiénes somos</a>
-        <a href="#contacto">Contacto</a>
+      <div class="navbar-derecha">
+        <div id="navbar-links" class="navbar-links">
+          <a href="#inicio">Inicio</a>
+          <a href="#catalogo">Catálogo</a>
+          <a href="#especial-fiestas">Especial Fiestas <span class="nav-punto" aria-hidden="true">●</span></a>
+          <a href="#combos">Combos</a>
+          <a href="#pedidos-a-medida">Pedidos a medida</a>
+          <a href="#quienes-somos">Quiénes somos</a>
+          <a href="#contacto">Contacto</a>
+        </div>
+        <button type="button" class="btn-carrito-nav" data-abrir-carrito aria-label="Abrir carrito">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="carrito-badge" data-carrito-count>0</span>
+        </button>
+        <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
   </nav>
@@ -394,10 +400,32 @@
     <div class="contenedor" id="pie-contenido"></div>
   </footer>
 
+  <button type="button" id="btn-carrito-flotante" class="btn-carrito-flotante" data-abrir-carrito aria-label="Abrir carrito">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    <span class="carrito-badge" data-carrito-count>0</span>
+  </button>
+
+  <div id="carrito-overlay" class="carrito-overlay" hidden></div>
+  <aside id="carrito-drawer" class="carrito-drawer" aria-label="Carrito de compras" aria-hidden="true">
+    <div class="carrito-header">
+      <h2>tu pedido</h2>
+      <button type="button" id="carrito-cerrar" class="carrito-cerrar" aria-label="Cerrar carrito">✕</button>
+    </div>
+    <div id="carrito-items" class="carrito-items"></div>
+    <div id="carrito-footer" class="carrito-footer">
+      <div class="carrito-subtotal-fila">
+        <span>Subtotal</span>
+        <strong id="carrito-subtotal">$ 0</strong>
+      </div>
+      <button type="button" id="carrito-finalizar" class="carrito-finalizar">Finalizar pedido</button>
+      <button type="button" id="carrito-vaciar" class="carrito-vaciar">Vaciar carrito</button>
+    </div>
+  </aside>
+
   <div id="toast-dm" class="toast-dm" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="productos.js?v=52"></script>
-  <script src="app.js?v=52"></script>
+  <script src="productos.js?v=53"></script>
+  <script src="app.js?v=53"></script>
 </body>
 </html>

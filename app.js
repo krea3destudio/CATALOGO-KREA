@@ -36,10 +36,10 @@
       <a href="${escapar(NEGOCIO.link)}">consultá tu pedido</a>
     </div>`;
 
-  function imagenHTML(p, i) {
-    const alt = i % 2 === 1 ? " alt" : "";
+  function imagenHTML(p, esClaro) {
+    const alt = !p.imagen && esClaro ? " alt" : "";
     const conFoto = p.imagen ? " con-foto" : "";
-    const claro = p.fondoClaro ? " fondo-claro" : "";
+    const claro = p.imagen && esClaro ? " fondo-claro" : "";
     const contenido = p.imagen
       ? `<img src="${escapar(p.imagen)}" alt="${escapar(p.nombre)}" loading="lazy"><span class="firma">krea3d</span>`
       : `<span class="firma">krea3d</span><span class="texto-placeholder">${escapar(p.nombre.toLowerCase())}</span>`;
@@ -82,28 +82,72 @@
     return lista.sort(ordenes[estado.orden]);
   }
 
+  function intercalarPorFondo(lista) {
+    // Reordena sutilmente cuando hay fotos del mismo color seguidas (solo en modo destacados)
+    const claros = [];
+    const naranjas = [];
+    const placeholders = [];
+    lista.forEach((p) => {
+      if (!p.imagen) placeholders.push(p);
+      else if (p.fondoClaro) claros.push(p);
+      else naranjas.push(p);
+    });
+    const res = [];
+    let esperarClaro = naranjas.length === 0 && claros.length > 0;
+    while (claros.length || naranjas.length || placeholders.length) {
+      if (esperarClaro) {
+        if (claros.length) res.push(claros.shift());
+        else if (placeholders.length) res.push(placeholders.shift());
+        else res.push(naranjas.shift());
+      } else {
+        if (naranjas.length) res.push(naranjas.shift());
+        else if (placeholders.length) res.push(placeholders.shift());
+        else res.push(claros.shift());
+      }
+      esperarClaro = !esperarClaro;
+    }
+    return res;
+  }
+
   function renderProductos() {
-    const lista = filtrar();
+    let lista = filtrar();
+    if (estado.orden === "destacados") lista = intercalarPorFondo(lista);
     $("#contador").textContent = `${lista.length} producto${lista.length === 1 ? "" : "s"}`;
     $("#vacio").hidden = lista.length > 0;
-    $("#grilla").innerHTML = lista.map((p, i) => `
-      <article class="producto" data-id="${PRODUCTOS.indexOf(p)}" data-pos="${i}" tabindex="0">
-        ${imagenHTML(p, i)}
+
+    let prevClaro = true; // para que el primero placeholder arranque en naranja
+    $("#grilla").innerHTML = lista.map((p) => {
+      const esClaro = p.imagen ? Boolean(p.fondoClaro) : !prevClaro;
+      prevClaro = esClaro;
+      const prodIdx = PRODUCTOS.indexOf(p);
+      const btnAdd = p.precio > 0
+        ? `<button type="button" class="btn-add-card" data-add-prod="${prodIdx}">+ carrito</button>`
+        : "";
+      return `
+      <article class="producto" data-id="${prodIdx}" data-claro="${esClaro ? "1" : "0"}" tabindex="0">
+        ${imagenHTML(p, esClaro)}
         <div class="info">
           <span class="cat">${escapar(p.categoria)}</span>
           <h3>${escapar(p.nombre)}</h3>
           <span class="material">${escapar(p.material)}</span>
-          <span class="precio">${precioHTML(p)}</span>
+          <div class="info-pie">
+            <span class="precio">${precioHTML(p)}</span>
+            ${btnAdd}
+          </div>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
     if (typeof observarProductos === "function") observarProductos();
   }
 
-  function abrirModal(id, pos) {
+  function abrirModal(id, esClaro) {
     const p = PRODUCTOS[id];
+    const btnCarritoModal = p.precio > 0
+      ? `<button type="button" class="btn-add-modal" data-add-prod="${id}">Agregar al carrito</button>`
+      : "";
     $("#modal-contenido").innerHTML = `
       <div class="modal-cuerpo">
-        ${imagenHTML(p, Number(pos))}
+        ${imagenHTML(p, Boolean(esClaro))}
         <div class="detalle">
           <span class="cat">${escapar(p.categoria)}</span>
           <h2>${escapar(p.nombre)}</h2>
@@ -114,7 +158,10 @@
           </dl>
           <div class="detalle-pie">
             <span class="precio">${precioHTML(p)}</span>
-            <a class="combo-accion" href="${escapar(linkDmProducto(p.nombre))}" target="_blank" rel="noopener noreferrer">consultar →</a>
+            <div class="detalle-acciones">
+              ${btnCarritoModal}
+              <a class="combo-accion" href="${escapar(linkDmProducto(p.nombre))}" target="_blank" rel="noopener noreferrer">consultar →</a>
+            </div>
           </div>
         </div>
       </div>`;
@@ -132,12 +179,13 @@
   $("#buscador").addEventListener("input", (e) => { estado.busqueda = e.target.value; renderProductos(); });
   $("#orden").addEventListener("change", (e) => { estado.orden = e.target.value; renderProductos(); });
   $("#grilla").addEventListener("click", (e) => {
+    if (e.target.closest("[data-add-prod]")) return;
     const card = e.target.closest(".producto");
-    if (card) abrirModal(card.dataset.id, card.dataset.pos);
+    if (card) abrirModal(card.dataset.id, card.dataset.claro === "1");
   });
   $("#grilla").addEventListener("keydown", (e) => {
     const card = e.target.closest(".producto");
-    if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirModal(card.dataset.id, card.dataset.pos); }
+    if (card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirModal(card.dataset.id, card.dataset.claro === "1"); }
   });
   $("#modal .cerrar").addEventListener("click", () => $("#modal").close());
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").close(); });
@@ -944,10 +992,207 @@
     actualizarEnlacePedido();
   }
 
+  // =====================================================
+  //  CARRITO DE COMPRAS (localStorage + Drawer + Instagram)
+  // =====================================================
+  const STORAGE_CARRITO = "krea3d_carrito_v1";
+  const carritoOverlay = $("#carrito-overlay");
+  const carritoDrawer = $("#carrito-drawer");
+  const carritoItemsEl = $("#carrito-items");
+  const carritoSubtotalEl = $("#carrito-subtotal");
+  const carritoFinalizarBtn = $("#carrito-finalizar");
+  const carritoVaciarBtn = $("#carrito-vaciar");
+
+  function cargarCarrito() {
+    try {
+      const raw = localStorage.getItem(STORAGE_CARRITO);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter((it) => it && it.nombre && it.cantidad > 0) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  let carrito = cargarCarrito();
+
+  function guardarCarrito() {
+    try { localStorage.setItem(STORAGE_CARRITO, JSON.stringify(carrito)); } catch (_) {}
+  }
+
+  function obtenerProductoPorNombre(nombre) {
+    return PRODUCTOS.find((p) => p.nombre === nombre);
+  }
+
+  function actualizarBadgesCarrito() {
+    const totalUnidades = carrito.reduce((acc, it) => acc + it.cantidad, 0);
+    document.querySelectorAll("[data-carrito-count]").forEach((badge) => {
+      badge.textContent = String(totalUnidades);
+      badge.classList.toggle("vacio", totalUnidades === 0);
+    });
+  }
+
+  function renderCarrito() {
+    actualizarBadgesCarrito();
+    if (!carritoItemsEl) return;
+
+    if (carrito.length === 0) {
+      carritoItemsEl.innerHTML = `<p class="carrito-vacio">tu carrito está vacío.</p>`;
+      if (carritoSubtotalEl) carritoSubtotalEl.textContent = formatoPrecio.format(0);
+      if (carritoFinalizarBtn) carritoFinalizarBtn.disabled = true;
+      if (carritoVaciarBtn) carritoVaciarBtn.hidden = true;
+      return;
+    }
+
+    let subtotal = 0;
+    carritoItemsEl.innerHTML = carrito.map((it) => {
+      const p = obtenerProductoPorNombre(it.nombre);
+      const precioUnit = p && p.precio > 0 ? p.precio : (it.precio || 0);
+      subtotal += precioUnit * it.cantidad;
+      const thumb = p && p.imagen
+        ? `<img src="${escapar(p.imagen)}" alt="${escapar(it.nombre)}" />`
+        : `<span>krea3d</span>`;
+      return `
+        <div class="carrito-item" data-cart-nombre="${escapar(it.nombre)}">
+          <div class="carrito-thumb">${thumb}</div>
+          <div class="carrito-item-info">
+            <span class="carrito-item-nombre">${escapar(it.nombre)}</span>
+            <span class="carrito-item-precio">${formatoPrecio.format(precioUnit)} c/u</span>
+            <div class="carrito-qty">
+              <button type="button" data-cart-op="menos" aria-label="Restar uno">−</button>
+              <span>${it.cantidad}</span>
+              <button type="button" data-cart-op="mas" aria-label="Sumar uno">+</button>
+            </div>
+          </div>
+          <button type="button" class="carrito-del" data-cart-op="borrar" aria-label="Eliminar producto">✕</button>
+        </div>`;
+    }).join("");
+
+    if (carritoSubtotalEl) carritoSubtotalEl.textContent = formatoPrecio.format(subtotal);
+    if (carritoFinalizarBtn) carritoFinalizarBtn.disabled = false;
+    if (carritoVaciarBtn) carritoVaciarBtn.hidden = false;
+  }
+
+  function abrirCarrito() {
+    if (!carritoDrawer || !carritoOverlay) return;
+    carritoOverlay.hidden = false;
+    carritoDrawer.classList.add("abierto");
+    carritoDrawer.setAttribute("aria-hidden", "false");
+  }
+
+  function cerrarCarrito() {
+    if (!carritoDrawer || !carritoOverlay) return;
+    carritoOverlay.hidden = true;
+    carritoDrawer.classList.remove("abierto");
+    carritoDrawer.setAttribute("aria-hidden", "true");
+  }
+
+  function agregarAlCarrito(prodIdx, btnEl) {
+    const p = PRODUCTOS[Number(prodIdx)];
+    if (!p || !(p.precio > 0)) return;
+    const existente = carrito.find((it) => it.nombre === p.nombre);
+    if (existente) {
+      existente.cantidad += 1;
+    } else {
+      carrito.push({ nombre: p.nombre, cantidad: 1, precio: p.precio });
+    }
+    guardarCarrito();
+    renderCarrito();
+    mostrarToast(`✓ Agregado: ${p.nombre}`);
+    if (btnEl) {
+      const txtOrig = btnEl.textContent;
+      btnEl.textContent = "Agregado ✓";
+      btnEl.classList.add("agregado");
+      setTimeout(() => {
+        btnEl.textContent = txtOrig;
+        btnEl.classList.remove("agregado");
+      }, 1100);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const btnAdd = e.target.closest("[data-add-prod]");
+    if (btnAdd) {
+      e.preventDefault();
+      e.stopPropagation();
+      agregarAlCarrito(btnAdd.dataset.addProd, btnAdd);
+      return;
+    }
+    if (e.target.closest("[data-abrir-carrito]")) {
+      abrirCarrito();
+      return;
+    }
+    if (e.target.closest("#carrito-cerrar") || e.target.id === "carrito-overlay") {
+      cerrarCarrito();
+      return;
+    }
+    const opBtn = e.target.closest("[data-cart-op]");
+    if (opBtn) {
+      const itemEl = opBtn.closest("[data-cart-nombre]");
+      if (!itemEl) return;
+      const nombre = itemEl.dataset.cartNombre;
+      const idx = carrito.findIndex((it) => it.nombre === nombre);
+      if (idx === -1) return;
+      const op = opBtn.dataset.cartOp;
+      if (op === "mas") carrito[idx].cantidad += 1;
+      else if (op === "menos") {
+        carrito[idx].cantidad -= 1;
+        if (carrito[idx].cantidad <= 0) carrito.splice(idx, 1);
+      } else if (op === "borrar") {
+        carrito.splice(idx, 1);
+      }
+      guardarCarrito();
+      renderCarrito();
+      return;
+    }
+  });
+
+  if (carritoVaciarBtn) {
+    carritoVaciarBtn.addEventListener("click", () => {
+      carrito = [];
+      guardarCarrito();
+      renderCarrito();
+    });
+  }
+
+  if (carritoFinalizarBtn) {
+    carritoFinalizarBtn.addEventListener("click", () => {
+      if (carrito.length === 0) return;
+      let total = 0;
+      const lineas = carrito.map((it) => {
+        const p = obtenerProductoPorNombre(it.nombre);
+        const unit = p && p.precio > 0 ? p.precio : (it.precio || 0);
+        const sub = unit * it.cantidad;
+        total += sub;
+        return `- ${it.cantidad}x ${it.nombre} (${formatoPrecio.format(sub)})`;
+      });
+      const resumen = `Hola Krea! Vengo del catálogo web y quiero hacer este pedido:\n${lineas.join("\n")}\nSubtotal estimado: ${formatoPrecio.format(total)}`;
+      const base = NEGOCIO.igDmBase || "https://ig.me/m/krea3d.estudio";
+      const urlDestino = `${base}?text=${encodeURIComponent(resumen)}`;
+
+      copiarAlPortapapeles(resumen);
+      mostrarToast("¡Pedido copiado! Pegalo en nuestro Instagram para coordinar");
+      cerrarCarrito();
+
+      const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (!esMovil) {
+        window.open(urlDestino, "_blank", "noopener,noreferrer");
+      } else {
+        setTimeout(() => { window.location.href = urlDestino; }, 350);
+      }
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && carritoDrawer && carritoDrawer.classList.contains("abierto")) {
+      cerrarCarrito();
+    }
+  });
+
   iniciarIntro3D();
   iniciarConfigurador3D();
   renderCategorias();
   renderProductos();
   renderCombos();
+  renderCarrito();
   iniciarReveladoCapas();
 })();
